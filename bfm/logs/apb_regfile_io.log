@@ -1,0 +1,17 @@
+# Per-block I/O log: block=apb_regfile
+# Format: cycle,dir,signal,addr_or_idx,data
+0,RESET,sys_rst_n,0,0
+0,IN,apb_write,8,0
+2,IN,apb_write,16,16
+4,IN,apb_write,20,16
+6,IN,apb_write,24,64
+8,IN,apb_write,28,1
+10,IN,apb_write,32,0
+12,IN,apb_write,36,16
+14,IN,apb_write,40,1
+16,IN,apb_write,48,0
+18,IN,apb_write,52,16
+20,IN,apb_write,56,1
+22,IN,apb_write,64,0
+24,IN,apb_write,68,16
+26,IN,apb_write,72,1

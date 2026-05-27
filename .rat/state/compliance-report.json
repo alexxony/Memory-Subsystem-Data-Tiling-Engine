@@ -1,0 +1,51 @@
+{
+  "phase": "phase-3-uarch",
+  "date": "2026-05-11",
+  "checked_by": "compliance-checker (orchestrator inline check)",
+  "upstream_iron": [
+    "docs/phase-1-research/iron-requirements.json",
+    "docs/phase-2-architecture/iron-requirements.json"
+  ],
+  "target_artifacts": [
+    "docs/phase-3-uarch/iron-requirements.json",
+    "docs/phase-3-uarch/clock-domain-map.md",
+    "docs/phase-3-uarch/protocol-assignments.md",
+    "docs/phase-3-uarch/req-uarch-traceability.md",
+    "docs/phase-3-uarch/agu.md",
+    "docs/phase-3-uarch/apb_regfile.md",
+    "docs/phase-3-uarch/tile_ctrl_fsm.md",
+    "docs/phase-3-uarch/sram_act_bank_group.md",
+    "docs/phase-3-uarch/sram_wgt_bank_group.md",
+    "docs/phase-3-uarch/sram_out_bank_group.md",
+    "docs/phase-3-uarch/skew_fifo_act.md",
+    "docs/phase-3-uarch/skew_fifo_wgt.md",
+    "docs/phase-3-uarch/bank_rd_mux.md",
+    "docs/phase-3-uarch/buffer_toggle.md",
+    "docs/phase-3-uarch/tiling_engine_top.md"
+  ],
+  "p1_iron_coverage": {
+    "total": 16,
+    "mapped": 16,
+    "percent": 100,
+    "unmapped": []
+  },
+  "p2_iron_coverage": {
+    "total": 12,
+    "mapped": 12,
+    "percent": 100,
+    "unmapped": []
+  },
+  "p3_open_resolution": {
+    "total": 5,
+    "resolved": 5,
+    "open_remaining": 0,
+    "zero_opens_invariant": "PASS"
+  },
+  "ambiguity_check": {
+    "max_ambiguity_score": 0.3,
+    "threshold": 0.5,
+    "verdict": "PASS"
+  },
+  "upstream_violations": [],
+  "verdict": "PASS"
+}

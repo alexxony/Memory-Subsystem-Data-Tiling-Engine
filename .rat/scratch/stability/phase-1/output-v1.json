@@ -1,0 +1,245 @@
+{
+  "$schema": "internal/iron-requirements-v1",
+  "phase": "phase-1-research",
+  "design": "Memory Subsystem Data Tiling Engine",
+  "date": "2026-05-07",
+  "violation_policy_default": "user_escalation",
+  "requirements": [
+    {
+      "id": "REQ-F-001",
+      "type": "functional",
+      "category": "double_buffering",
+      "description": "Tiling Engine SHALL implement double-buffering (ping-pong) so that Systolic Array compute on one tile fully overlaps with SRAM fill of the next tile.",
+      "priority": "must",
+      "source": {"document": "user_inline_spec", "section": "Core Challenges #1", "line": 1},
+      "acceptance_criteria": [
+        "After steady-state entry, SA stall cycles between consecutive tiles == 0 cycles when next-tile fill completes within current-tile compute time.",
+        "Buffer toggle latency from tile_done to next-tile address valid <= 1 clock cycle.",
+        "Each logical buffer (act/wgt/out) has at least 2 physical instances OR 2 disjoint address regions accessible independently."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-002",
+      "type": "functional",
+      "category": "bank_conflict_avoidance",
+      "description": "Tiling Engine SHALL guarantee zero SRAM bank conflicts during steady-state PE access in the chosen dataflow modes (WS, OS).",
+      "priority": "must",
+      "source": {"document": "user_inline_spec", "section": "Core Challenges #2", "line": 2},
+      "acceptance_criteria": [
+        "For NxN systolic array operating in WS mode, no two simultaneous read addresses target the same SRAM bank in any cycle of steady-state.",
+        "Same property holds for OS mode.",
+        "Verification: cycle-accurate simulation across at least 1000 random GEMM tile sizes shall report 0 bank-conflict events."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-003",
+      "type": "functional",
+      "category": "data_reuse",
+      "description": "Tiling Engine SHALL include an Address Generation Unit (AGU) that supports Weight-Stationary (WS) and Output-Stationary (OS) dataflows under run-time mode selection.",
+      "priority": "must",
+      "source": {"document": "user_inline_spec", "section": "Core Challenges #3", "line": 3},
+      "acceptance_criteria": [
+        "AGU configuration register shall include a 'dataflow_mode' field with at least two encodings: WS and OS.",
+        "In WS mode, weights remain stationary in PE for at least one full activation tile (reuse factor >= tile_M).",
+        "In OS mode, partial sums remain stationary in PE for at least one full K-dimension reduction (reuse factor >= tile_K).",
+        "Mode switch shall complete within 1 tile boundary (no cross-tile state corruption)."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-004",
+      "type": "functional",
+      "category": "agu_address_generation",
+      "description": "AGU SHALL generate per-bank read/write addresses each cycle without runtime stalls in steady-state.",
+      "priority": "must",
+      "source": {"document": "derived_from_user_spec"},
+      "acceptance_criteria": [
+        "AGU produces N read addresses (one per row-bank) and N read addresses (one per col-bank) per cycle for NxN array.",
+        "AGU produces N write addresses (one per output col-bank) per cycle in OS-drain phase.",
+        "AGU SHALL implement at minimum a 3-deep affine loop nest covering M, N, K dimensions of GEMM tile (deeper nest is OPEN-1-005).",
+        "AGU address latency contributes <= 1 pipeline stage from configuration write to first valid address."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-005",
+      "type": "functional",
+      "category": "skew_injection",
+      "description": "Tiling Engine SHALL provide diagonal-aligned data injection at the Systolic Array edges (per-row activation skew, per-column weight skew) to satisfy systolic wavefront geometry.",
+      "priority": "must",
+      "source": {"document": "derived", "section": "Kung 1979 systolic geometry"},
+      "acceptance_criteria": [
+        "Skew depth at row i = i (for activations) and column j = j (for weights), for i,j in [0, N-1].",
+        "Edge data presentation order matches reference C model bitexactly.",
+        "On tile boundary, skew FIFOs SHALL be fully drained before tile_done is asserted (no stale data carried into next tile).",
+        "Skew FIFO underflow event count SHALL be 0 across regression suite.",
+        "Skew FIFO overflow event count SHALL be 0 across regression suite."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-006",
+      "type": "functional",
+      "category": "configuration_interface",
+      "description": "Tiling Engine SHALL expose a configuration register interface for tile descriptors (base addresses, strides, loop bounds, dataflow mode).",
+      "priority": "must",
+      "source": {"document": "derived", "section": "Operational requirement"},
+      "acceptance_criteria": [
+        "All tile parameters writable via memory-mapped register interface (APB or AXI4-Lite).",
+        "Configuration becomes effective at next tile_start strobe (no mid-tile reconfiguration).",
+        "Register file readable for software status check."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-007",
+      "type": "functional",
+      "category": "tile_lifecycle_control",
+      "description": "Tiling Engine SHALL implement tile lifecycle control signals: tile_start, tile_done, tile_abort, sa_ready.",
+      "priority": "must",
+      "source": {"document": "derived"},
+      "acceptance_criteria": [
+        "tile_start triggers AGU + first SRAM read.",
+        "tile_done asserted when all writes to output bank complete and PE pipeline drained.",
+        "tile_abort halts AGU within 2 cycles and quiesces SRAM ports.",
+        "sa_ready handshake gates PE input data on backpressure."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-008",
+      "type": "functional",
+      "category": "interface_to_systolic_array",
+      "description": "Tiling Engine SHALL provide standard handshake (valid/ready) interfaces to the Systolic Array on each input edge (activation, weight) and output edge (partial sum / result).",
+      "priority": "must",
+      "source": {"document": "derived"},
+      "acceptance_criteria": [
+        "Each PE-edge port follows the ready/valid handshake described in .claude/rules/rtl-coding-conventions.md (or equivalent).",
+        "Backpressure from SA causes Tiling Engine to stall AGU within 1 cycle.",
+        "No data loss on stall/resume cycles."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-009",
+      "type": "functional",
+      "category": "sram_interface_contract",
+      "description": "Each SRAM bank interface SHALL be single-port (1R or 1W per cycle) with the chosen vendor SRAM compiler protocol.",
+      "priority": "must",
+      "source": {"document": "derived", "section": "Banking decision"},
+      "acceptance_criteria": [
+        "Bank port type = 1RW (single read/write port).",
+        "Read latency = 1 cycle (subject to SRAM compiler choice; flagged for confirmation).",
+        "Write enable, byte-enable, chip-select signals exposed at Tiling Engine boundary."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-P-001",
+      "type": "performance",
+      "category": "pe_utilization",
+      "description": "Steady-state PE utilization SHALL be at least 95% averaged over a multi-tile workload.",
+      "priority": "must",
+      "source": {"document": "user_inline_spec", "section": "Core Challenges #1 (가동률 극대화)"},
+      "acceptance_criteria": [
+        "For workload of >= 100 consecutive tiles with tile_compute_cycles >= tile_fill_cycles, measured PE_utilization = busy_cycles / total_cycles >= 0.95.",
+        "Measurement excludes initial fill latency and final drain latency.",
+        "Measurement methodology: cocotb-based throughput testbench at module level."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-P-002",
+      "type": "performance",
+      "category": "bank_conflict_rate",
+      "description": "Bank conflict event rate during steady-state SHALL be exactly zero in all supported modes (WS, OS).",
+      "priority": "must",
+      "source": {"document": "user_inline_spec", "section": "Core Challenges #2"},
+      "acceptance_criteria": [
+        "Bank-conflict event counter == 0 across regression suite (>= 1000 random tile configurations).",
+        "Counter is implemented as RTL assertion + simulation event monitor."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-P-003",
+      "type": "performance",
+      "category": "tile_transition_overhead",
+      "description": "Per-tile transition overhead (cycles between tile_done of tile_i and start of compute of tile_i+1) SHALL be 0 cycles in steady-state with successful next-tile prefetch.",
+      "priority": "must",
+      "source": {"document": "derived from REQ-F-001"},
+      "acceptance_criteria": [
+        "Cycle count between (tile_done of tile_i) and (first PE input strobe of tile_i+1) == 0 when next-tile fill is complete.",
+        "If next-tile fill is incomplete, stall is exactly equal to remaining fill cycles (no additional overhead)."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-P-004",
+      "type": "performance",
+      "category": "clock_frequency",
+      "description": "Tiling Engine SHALL achieve target clock frequency of 1.0 GHz at the chosen process node (assumed 28nm; user to confirm).",
+      "priority": "should",
+      "source": {"document": "assumed", "section": "design-intent.md A-4/A-5"},
+      "acceptance_criteria": [
+        "Synthesis at target node closes timing at 1.0 GHz with positive slack >= 50 ps for typical corner.",
+        "If user selects different frequency or node, target updates accordingly (parameter)."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-P-005",
+      "type": "performance",
+      "category": "first_tile_latency",
+      "description": "First-tile fill latency from configure-to-first-PE-strobe SHALL be bounded.",
+      "priority": "should",
+      "source": {"document": "derived"},
+      "acceptance_criteria": [
+        "Latency <= (tile_size_bytes / sram_fill_bw_bytes_per_cycle) + (2*N + max_skew_depth) cycles for NxN SA, where sram_fill_bw = AXI data width / 8 bytes per cycle (default 64-bit AXI → 8 B/cyc).",
+        "If DMA scope is excluded (OPEN-1-006 -> exclude), this requirement applies only to internal SRAM read latency (1 cycle).",
+        "Latency is amortized across subsequent tiles by double-buffering."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-010",
+      "type": "functional",
+      "category": "output_buffer_pingpong",
+      "description": "Output SRAM (SRAM_O) SHALL be ping-pong organized so that Systolic Array writes one half while DMA (or downstream consumer) drains the other half.",
+      "priority": "must",
+      "source": {"document": "derived_from_F1.1_review"},
+      "acceptance_criteria": [
+        "SRAM_O has at least 2 disjoint buffer halves (physical or address-region split).",
+        "On tile_done, output buffer index toggles automatically (no host intervention required).",
+        "No port contention between SA-write port traffic and DMA-drain port traffic in steady-state.",
+        "If DMA scope is excluded, this requirement reduces to providing a clear partition to downstream consumer."
+      ],
+      "violation_policy": "user_escalation"
+    },
+    {
+      "id": "REQ-F-011",
+      "type": "functional",
+      "category": "reset_initialization",
+      "description": "On sys_rst_n assertion, Tiling Engine SHALL enter a defined idle state with no spurious external transactions.",
+      "priority": "must",
+      "source": {"document": "derived_from_F1.9_review"},
+      "acceptance_criteria": [
+        "Within 4 cycles of reset deassertion, FSM is in IDLE, AGU outputs are quiesced, all valid signals are deasserted.",
+        "No DMA (AXI) transaction is initiated until first tile_start after reset.",
+        "All ping-pong buffer index registers initialize to 0.",
+        "Configuration register file is initialized to documented defaults (typically 0)."
+      ],
+      "violation_policy": "user_escalation"
+    }
+  ],
+  "summary": {
+    "iron_count": 16,
+    "functional_count": 11,
+    "performance_count": 5,
+    "iron_ratio_target": ">= 0.50",
+    "open_count_estimate": 10,
+    "iron_ratio_actual": "16/(16+10) = 0.62"
+  }
+}

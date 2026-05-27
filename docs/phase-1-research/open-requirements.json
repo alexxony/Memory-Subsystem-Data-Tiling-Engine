@@ -1,0 +1,160 @@
+{
+  "$schema": "internal/open-requirements-v1",
+  "phase": "phase-1-research",
+  "design": "Memory Subsystem Data Tiling Engine",
+  "date": "2026-05-07",
+  "target_phase": "phase-2-architecture",
+  "open_items": [
+    {
+      "id": "OPEN-1-001",
+      "topic": "Final candidate selection (L3 vs L10 vs L12)",
+      "context": "Phase 1 narrowed to 3 Pareto-optimal candidates. L10 is recommended default but user input required.",
+      "candidates": [
+        {
+          "name": "L3: Edge-Dist + WS+OS Config (no skew FIFO)",
+          "pros": "Smallest gate count (~95 kGE)",
+          "cons": "Skew handling pushed into PE microarch",
+          "recommendation_score": 7
+        },
+        {
+          "name": "L10: Edge-Dist + WS+OS + Skew FIFO",
+          "pros": "Best spec-fit, decoupled skew, low risk",
+          "cons": "Slightly larger (~110 kGE)",
+          "recommendation_score": 9,
+          "default": true
+        },
+        {
+          "name": "L12: Gemmini-style + DMA",
+          "pros": "Includes DRAM↔SRAM DMA, well-published reference",
+          "cons": "Larger scope (~180 kGE), AXI4 DMA adds verification complexity",
+          "recommendation_score": 8
+        }
+      ],
+      "evaluation_criteria": ["Spec coverage", "Gate count", "Risk", "Inclusion of DMA"],
+      "related_iron": ["REQ-F-001", "REQ-F-002", "REQ-F-003"],
+      "resolution_expected": "User selects A/B/C in Phase 2 architecture review"
+    },
+    {
+      "id": "OPEN-1-002",
+      "topic": "Systolic Array dimension N",
+      "context": "L10 banking and skew FIFO depth scale with N. User did not specify SA size.",
+      "candidates": [
+        {"name": "8x8 PE (small/edge)", "area": "minimal", "throughput": "64 MAC/cyc"},
+        {"name": "16x16 PE (mid-tier)", "area": "moderate", "throughput": "256 MAC/cyc", "default": true},
+        {"name": "32x32 PE (server-tier)", "area": "large", "throughput": "1024 MAC/cyc"},
+        {"name": "Parameterizable N (compile-time)", "area": "varies", "throughput": "varies"}
+      ],
+      "evaluation_criteria": ["Target use case (edge/server)", "SRAM compiler availability", "Skew FIFO area"],
+      "related_iron": ["REQ-F-005", "REQ-F-009"],
+      "resolution_expected": "User selects N or commits to parameterizable design"
+    },
+    {
+      "id": "OPEN-1-003",
+      "topic": "SRAM bank depth, width, and total size per buffer",
+      "context": "Tile capacity and number of in-flight tiles (ping-pong) determine SRAM area.",
+      "candidates": [
+        {"name": "16 KiB per bank x N banks (small tiles, fast turnover)", "tile_M_max": 64, "area": "small"},
+        {"name": "64 KiB per bank x N banks (medium tiles)", "tile_M_max": 256, "area": "medium", "default": true},
+        {"name": "256 KiB per bank x N banks (large tiles, fewer DMA)", "tile_M_max": 1024, "area": "large"}
+      ],
+      "evaluation_criteria": ["DRAM bandwidth budget", "Workload tile profile", "SRAM compiler granularity"],
+      "related_iron": ["REQ-F-001", "REQ-F-009", "REQ-P-005"],
+      "resolution_expected": "Phase 2 architecture sizing study; user confirms"
+    },
+    {
+      "id": "OPEN-1-004",
+      "topic": "Number of buffer copies (2 vs 3 vs 4)",
+      "context": "Ping-pong = 2 sufficient if DRAM fill ≤ compute time; otherwise need rolling.",
+      "candidates": [
+        {"name": "2 (ping-pong)", "area": "1.0x SRAM", "latency_tolerance": "low", "default": true},
+        {"name": "3 (triple buffer)", "area": "1.5x SRAM", "latency_tolerance": "medium"},
+        {"name": "4 (rolling)", "area": "2.0x SRAM", "latency_tolerance": "high"}
+      ],
+      "evaluation_criteria": ["DRAM↔SRAM latency variability", "Cost/area budget"],
+      "related_iron": ["REQ-F-001", "REQ-P-001", "REQ-P-003"],
+      "resolution_expected": "Phase 2 architecture; depends on system context (with/without DMA)"
+    },
+    {
+      "id": "OPEN-1-005",
+      "topic": "AGU loop nest depth (number of nested affine loops)",
+      "context": "Tiling typically requires 4 loops (M, N, K, batch); some workloads need more.",
+      "candidates": [
+        {"name": "4 loops (M/N/K/batch)", "complexity": "low", "default": true},
+        {"name": "6 loops (incl tile-row, tile-col)", "complexity": "medium"},
+        {"name": "8+ loops (full nest)", "complexity": "high"}
+      ],
+      "evaluation_criteria": ["Workload coverage", "AGU register count", "Compile-time vs runtime configurability"],
+      "related_iron": ["REQ-F-003", "REQ-F-004", "REQ-F-006"],
+      "resolution_expected": "Phase 2 architecture review; verify against representative workloads"
+    },
+    {
+      "id": "OPEN-1-006",
+      "topic": "External DMA (DRAM↔SRAM) inclusion in scope",
+      "context": "User scope mentioned only SRAM↔SA path. DMA is real-world necessary but not explicitly requested.",
+      "candidates": [
+        {"name": "Exclude (interface contract only)", "scope": "S1", "complexity": "low"},
+        {"name": "Include AXI4 DMA controller", "scope": "S2", "complexity": "medium", "default": true},
+        {"name": "Include AXI4 + descriptor chain DMA", "scope": "S2+", "complexity": "high"}
+      ],
+      "evaluation_criteria": ["System integration plan", "Verification scope", "Schedule"],
+      "related_iron": ["REQ-F-001", "REQ-P-005"],
+      "resolution_expected": "User confirms scope inclusion in Phase 2 kickoff"
+    },
+    {
+      "id": "OPEN-1-007",
+      "topic": "Convolution support via on-the-fly im2col",
+      "context": "Pure GEMM is the baseline; many SA accelerators add im2col for Conv2D coverage.",
+      "candidates": [
+        {"name": "GEMM only (no Conv)", "scope": "L10 default", "complexity": "low", "default": true},
+        {"name": "Conv via offline im2col (host expands)", "scope": "L10 default", "complexity": "low (HW unchanged)"},
+        {"name": "On-the-fly im2col HW (Conv kernel + stride)", "scope": "L7 / NVDLA-like", "complexity": "high"}
+      ],
+      "evaluation_criteria": ["Workload profile (GEMM% vs Conv%)", "Host CPU load tolerance", "Area"],
+      "related_iron": ["REQ-F-003", "REQ-F-004"],
+      "resolution_expected": "User declares Conv2D scope; defer to Phase 2 if open"
+    },
+    {
+      "id": "OPEN-1-008",
+      "topic": "Datatype and accumulator width",
+      "context": "INT8 inference baseline assumed; training may need BFP16/FP16/INT16.",
+      "candidates": [
+        {"name": "INT8 act / INT8 wgt / INT32 acc", "use_case": "inference", "default": true},
+        {"name": "INT8 act / INT4 wgt / INT24 acc", "use_case": "low-precision inference"},
+        {"name": "BFP16 / FP16 act/wgt / FP32 acc", "use_case": "training/mixed-precision"}
+      ],
+      "evaluation_criteria": ["Workload precision", "SRAM bank width", "PE design coupling"],
+      "related_iron": ["REQ-F-009"],
+      "resolution_expected": "User confirms datatype profile"
+    },
+    {
+      "id": "OPEN-1-009",
+      "topic": "Configuration interface protocol (APB vs AXI4-Lite)",
+      "context": "Configuration register access; both are common.",
+      "candidates": [
+        {"name": "APB (simple, low-throughput)", "complexity": "low", "default": true},
+        {"name": "AXI4-Lite (industry standard, more verbose)", "complexity": "medium"}
+      ],
+      "evaluation_criteria": ["System bus standard", "Verification IP availability"],
+      "related_iron": ["REQ-F-006"],
+      "resolution_expected": "User confirms host bus protocol"
+    },
+    {
+      "id": "OPEN-1-010",
+      "topic": "Process node and SRAM compiler choice",
+      "context": "Affects timing closure feasibility and SRAM macro granularity.",
+      "candidates": [
+        {"name": "TSMC 28nm (mature, accessible)", "default": true},
+        {"name": "TSMC 12nm/16nm FF", "frequency_headroom": "higher"},
+        {"name": "TSMC 7nm", "frequency_headroom": "highest", "cost": "high"},
+        {"name": "FPGA (Xilinx UltraScale+)", "use_case": "prototyping"}
+      ],
+      "evaluation_criteria": ["Project budget", "Schedule", "Production target"],
+      "related_iron": ["REQ-P-004"],
+      "resolution_expected": "User confirms target node"
+    }
+  ],
+  "summary": {
+    "open_count": 10,
+    "high_priority_for_phase_2": ["OPEN-1-001", "OPEN-1-002", "OPEN-1-006"]
+  }
+}

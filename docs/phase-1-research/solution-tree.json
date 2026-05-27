@@ -1,0 +1,289 @@
+{
+  "$schema": "internal/solution-tree-v1",
+  "phase": "phase-1-research",
+  "design_target": "Memory Subsystem Data Tiling Engine for Systolic Array",
+  "exploration_date": "2026-05-07",
+  "tree": {
+    "level_1_scope": [
+      {
+        "scope_id": "S1",
+        "name": "Tiling Engine + Double Buffer + AGU (CORE)",
+        "description": "Minimal viable scope: SRAM-side tile staging, ping-pong buffers, AGU, edge handshake. Excludes off-chip DMA and PE array.",
+        "in_scope": true,
+        "rationale": "Matches user statement directly"
+      },
+      {
+        "scope_id": "S2",
+        "name": "CORE + External DMA (DRAM↔SRAM)",
+        "description": "S1 + AXI4 DMA engine for DRAM→SRAM tile loading",
+        "in_scope": "OPEN",
+        "rationale": "Likely needed in real system; user did not exclude"
+      },
+      {
+        "scope_id": "S3",
+        "name": "CORE + im2col on-the-fly engine",
+        "description": "S1 + Conv→GEMM lowering engine (im2col without explicit memory expansion)",
+        "in_scope": "OPEN",
+        "rationale": "Common in CNN accelerators (NVDLA, Gemmini); user did not specify Conv vs pure GEMM"
+      },
+      {
+        "scope_id": "S4",
+        "name": "CORE + Output post-processing (bias/ReLU/quantize)",
+        "description": "S1 + accumulator drain path with epilog ops",
+        "in_scope": false,
+        "rationale": "Out of scope; belongs to compute side"
+      }
+    ],
+    "level_2_architecture": [
+      {
+        "arch_id": "A1",
+        "name": "Centralized Banked SRAM + Crossbar",
+        "scope_ref": "S1",
+        "description": "Single large SRAM split into N banks; crossbar arbitrates PE↔bank traffic; central scheduler resolves conflicts.",
+        "pros": ["Flexible mapping", "Good for irregular access"],
+        "cons": ["Crossbar area O(N²)", "Timing closure hard at high freq"]
+      },
+      {
+        "arch_id": "A2",
+        "name": "Edge-Distributed Buffers (per-row/col SRAM)",
+        "scope_ref": "S1",
+        "description": "One small SRAM per SA row (activations) and one per SA column (weights). No crossbar; direct point-to-point.",
+        "pros": ["No bank conflicts by construction", "Short wires", "TPU-style proven"],
+        "cons": ["Less flexible reuse", "More SRAM macros (compiler overhead)"]
+      },
+      {
+        "arch_id": "A3",
+        "name": "Hierarchical L0 (PE-local) + L1 (Banked)",
+        "scope_ref": "S1",
+        "description": "Eyeriss-style: L0 register file inside each PE for spatial reuse, L1 banked SRAM for tile-level reuse.",
+        "pros": ["Maximum data reuse", "Energy-efficient (Eyeriss DAC'16)"],
+        "cons": ["Complex control", "Larger gate count for L0 RFs"]
+      },
+      {
+        "arch_id": "A4",
+        "name": "Banked SRAM + Permutation Network (Conflict-Free)",
+        "scope_ref": "S1",
+        "description": "Banked SRAM with hardware-permutation network (e.g., XOR-based addressing) to guarantee conflict-free access for known patterns.",
+        "pros": ["Provably conflict-free", "No arbitration latency"],
+        "cons": ["Pattern-specific (less general)", "Permutation logic adds latency"]
+      }
+    ],
+    "level_3_leaf_candidates": [
+      {
+        "leaf_id": "L1",
+        "name": "Edge-Distributed + Ping-Pong + WS Affine AGU",
+        "arch_ref": "A2",
+        "buffering": "2-buffer ping-pong (A/B)",
+        "agu_style": "Counter-cascade affine (TPU-v1-like)",
+        "dataflow": "Weight-Stationary",
+        "complexity": "LOW",
+        "memory_bw_per_pe": "1 read/cycle (steady-state)",
+        "gate_estimate_kge": "60 (excl SRAM)",
+        "throughput": "100% PE utilization at steady-state",
+        "power": "LOW (clock gate per-row)",
+        "risk": "LOW",
+        "notes": "Baseline; matches user requirement closely"
+      },
+      {
+        "leaf_id": "L2",
+        "name": "Edge-Distributed + Ping-Pong + OS Affine AGU",
+        "arch_ref": "A2",
+        "buffering": "2-buffer ping-pong",
+        "agu_style": "Counter-cascade affine",
+        "dataflow": "Output-Stationary",
+        "complexity": "LOW",
+        "memory_bw_per_pe": "2 reads/cycle (A and B)",
+        "gate_estimate_kge": "75",
+        "throughput": "100%",
+        "power": "MEDIUM",
+        "risk": "LOW",
+        "notes": "OS dataflow; good for large output reuse"
+      },
+      {
+        "leaf_id": "L3",
+        "name": "Edge-Distributed + Ping-Pong + WS+OS Configurable AGU",
+        "arch_ref": "A2",
+        "buffering": "2-buffer",
+        "agu_style": "Configurable affine (mode bit)",
+        "dataflow": "WS or OS (run-time selectable)",
+        "complexity": "MEDIUM",
+        "memory_bw_per_pe": "1-2 reads/cycle",
+        "gate_estimate_kge": "95",
+        "throughput": "100%",
+        "power": "MEDIUM",
+        "risk": "MEDIUM",
+        "notes": "Matches user spec exactly (both dataflows). RECOMMENDED."
+      },
+      {
+        "leaf_id": "L4",
+        "name": "Centralized Crossbar + Triple Buffer + Polyhedral AGU",
+        "arch_ref": "A1",
+        "buffering": "3-buffer rolling (load/compute/drain)",
+        "agu_style": "Polyhedral (full nested loops)",
+        "dataflow": "Multi-mode (WS/OS/IS)",
+        "complexity": "HIGH",
+        "memory_bw_per_pe": "Variable",
+        "gate_estimate_kge": "300+",
+        "throughput": "95% (arbitration overhead)",
+        "power": "HIGH",
+        "risk": "HIGH",
+        "notes": "Maximum flexibility but over-engineered for stated scope"
+      },
+      {
+        "leaf_id": "L5",
+        "name": "Hierarchical L0+L1 + Eyeriss-style Row-Stationary",
+        "arch_ref": "A3",
+        "buffering": "L0 RF + L1 ping-pong",
+        "agu_style": "RS-specific generators",
+        "dataflow": "Row-Stationary",
+        "complexity": "HIGH",
+        "memory_bw_per_pe": "0.5 reads/cycle (high reuse)",
+        "gate_estimate_kge": "200 (incl L0)",
+        "throughput": "100%",
+        "power": "LOW (best energy efficiency)",
+        "risk": "MEDIUM",
+        "notes": "Energy-optimal but RS not in user's stated dataflow list"
+      },
+      {
+        "leaf_id": "L6",
+        "name": "XOR-Banked + Ping-Pong + WS Affine AGU",
+        "arch_ref": "A4",
+        "buffering": "2-buffer",
+        "agu_style": "Affine + XOR address scrambler",
+        "dataflow": "Weight-Stationary",
+        "complexity": "MEDIUM",
+        "memory_bw_per_pe": "1 read/cycle",
+        "gate_estimate_kge": "85",
+        "throughput": "100%",
+        "power": "MEDIUM",
+        "risk": "MEDIUM",
+        "notes": "Provably conflict-free; alternative to A2"
+      },
+      {
+        "leaf_id": "L7",
+        "name": "Edge-Distributed + Ping-Pong + WS+OS + im2col-on-the-fly",
+        "arch_ref": "A2",
+        "scope_ref": "S3",
+        "buffering": "2-buffer + im2col fetcher",
+        "agu_style": "Configurable + im2col controller",
+        "dataflow": "WS/OS",
+        "complexity": "HIGH",
+        "memory_bw_per_pe": "1-2 reads/cycle",
+        "gate_estimate_kge": "150",
+        "throughput": "95-100%",
+        "power": "MEDIUM",
+        "risk": "MEDIUM-HIGH",
+        "notes": "Adds Conv2D capability via in-line im2col"
+      },
+      {
+        "leaf_id": "L8",
+        "name": "Edge-Distributed + N-buffer Rolling + WS+OS AGU",
+        "arch_ref": "A2",
+        "buffering": "4-buffer rolling (compute/load/preload/drain)",
+        "agu_style": "Configurable affine",
+        "dataflow": "WS/OS",
+        "complexity": "MEDIUM",
+        "memory_bw_per_pe": "1-2 reads/cycle",
+        "gate_estimate_kge": "130",
+        "throughput": "100%, hides longer DRAM latency",
+        "power": "MEDIUM-HIGH",
+        "risk": "MEDIUM",
+        "notes": "Better DRAM latency tolerance; more SRAM area"
+      },
+      {
+        "leaf_id": "L9",
+        "name": "Centralized Banked + Conflict-Detection Arbiter + WS AGU",
+        "arch_ref": "A1",
+        "buffering": "2-buffer",
+        "agu_style": "Affine + per-port queue",
+        "dataflow": "WS",
+        "complexity": "MEDIUM",
+        "memory_bw_per_pe": "1 read/cycle (avg)",
+        "gate_estimate_kge": "120 (incl arbiter+queues)",
+        "throughput": "85-95% (stalls on conflict)",
+        "power": "MEDIUM",
+        "risk": "MEDIUM (timing closure on arbiter)",
+        "notes": "Centralized fallback if A2 SRAM compiler unavailable"
+      },
+      {
+        "leaf_id": "L10",
+        "name": "Edge-Distributed + Ping-Pong + WS+OS + Skewed Injection FIFOs",
+        "arch_ref": "A2",
+        "buffering": "2-buffer + skew FIFOs",
+        "agu_style": "Configurable + skew counter",
+        "dataflow": "WS/OS",
+        "complexity": "MEDIUM",
+        "memory_bw_per_pe": "1-2 reads/cycle",
+        "gate_estimate_kge": "110 (incl skew)",
+        "throughput": "100%",
+        "power": "MEDIUM",
+        "risk": "LOW",
+        "notes": "Properly handles diagonal SA injection geometry. Strong candidate."
+      },
+      {
+        "leaf_id": "L11",
+        "name": "NVDLA-style Convolution Buffer + Sequencer",
+        "arch_ref": "A3",
+        "scope_ref": "S3",
+        "buffering": "Convolution buffer (NVDLA CBUF) + macro fetcher",
+        "agu_style": "Sequencer w/ stride+dilation",
+        "dataflow": "WS-like (weight prefetch)",
+        "complexity": "VERY HIGH",
+        "memory_bw_per_pe": "Variable",
+        "gate_estimate_kge": "400+",
+        "throughput": "95%",
+        "power": "MEDIUM",
+        "risk": "HIGH",
+        "notes": "Industrial-strength; over-scope"
+      },
+      {
+        "leaf_id": "L12",
+        "name": "Gemmini-style Scratchpad + DMA + WS+OS AGU",
+        "arch_ref": "A2",
+        "scope_ref": "S2",
+        "buffering": "Scratchpad banks + ping-pong + DMA",
+        "agu_style": "Configurable affine + ROCC-style controller",
+        "dataflow": "WS/OS (Gemmini supports both)",
+        "complexity": "MEDIUM-HIGH",
+        "memory_bw_per_pe": "1-2 reads/cycle",
+        "gate_estimate_kge": "180",
+        "throughput": "100% steady-state",
+        "power": "MEDIUM",
+        "risk": "LOW (well-published reference)",
+        "notes": "Closest published reference (Genc et al. DAC'21). Adds DMA."
+      }
+    ],
+    "cross_cutting_research_topics": [
+      {
+        "topic_id": "X1",
+        "name": "SRAM banking strategy: 1R1W vs dual-port vs banked-1R1W",
+        "phase_target": "phase-2-architecture"
+      },
+      {
+        "topic_id": "X2",
+        "name": "Skew buffer depth (= SA dimension - 1) vs broadcast-then-skew",
+        "phase_target": "phase-2-architecture"
+      },
+      {
+        "topic_id": "X3",
+        "name": "Bank conflict resolution policy: avoid-by-design vs detect-and-stall",
+        "phase_target": "phase-2-architecture"
+      },
+      {
+        "topic_id": "X4",
+        "name": "AGU representation: counter-cascade vs polyhedral compiler",
+        "phase_target": "phase-2-architecture"
+      },
+      {
+        "topic_id": "X5",
+        "name": "Number of buffer copies: 2 (ping-pong) vs 3+ (rolling)",
+        "phase_target": "phase-2-architecture"
+      }
+    ]
+  },
+  "pareto_filter_intent": {
+    "axes": ["Throughput", "Area (Gate+SRAM)", "Power", "Risk", "Flexibility"],
+    "user_priority": "Throughput > Area > Power",
+    "expected_pareto_set": ["L1", "L3", "L8", "L10", "L12"]
+  }
+}

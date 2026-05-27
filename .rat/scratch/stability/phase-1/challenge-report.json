@@ -1,0 +1,141 @@
+{
+  "$schema": "internal/challenge-report-v1",
+  "phase": "phase-1-research",
+  "date": "2026-05-07",
+  "adversarial_pass": 1,
+  "challenges": [
+    {
+      "challenge_id": "C-001",
+      "severity": "HIGH",
+      "source_section": "user_inline_spec.Core_Challenges#1 (Double Buffering)",
+      "current_interpretation": "Ping-pong (2-buffer) per logical buffer, with overlap between compute and SRAM fill.",
+      "alternative_interpretation": "Could mean: 2-buffer at PE-internal register file level, NOT at SRAM level. User's Korean phrasing 'Array의 가동률 극대화' might mean PE-side double-buffer (Eyeriss-style L0 RF) instead of SRAM-side ping-pong.",
+      "rtl_impact": "If PE-side double buffer is meant, REQ-F-001 should target PE register file ping-pong, not SRAM ping-pong. Architecture changes from L10 to L5 (Eyeriss-style hierarchical).",
+      "resolution_status": "PENDING_USER",
+      "default_assumption": "SRAM-side ping-pong (more common interpretation; matches 'on-chip memory(SRAM)에서 ... 공급' phrasing)",
+      "user_question": "Should double-buffering occur at SRAM level (between AGU-driven reads and DMA-driven fills) or at PE register file level?"
+    },
+    {
+      "challenge_id": "C-002",
+      "severity": "HIGH",
+      "source_section": "user_inline_spec.Core_Challenges#2 (Bank Conflict Resolution)",
+      "current_interpretation": "Structural avoidance: per-row/col edge-distributed banks, zero conflicts by construction.",
+      "alternative_interpretation": "User said '충돌 방지 로직' (conflict-prevention LOGIC) — could mean active arbitration/detection logic is required, not structural avoidance.",
+      "rtl_impact": "If active logic is required, architecture must include arbiter (L9) instead of structural avoidance (L10). Throughput drops from 100% to 85-95%.",
+      "resolution_status": "PENDING_USER",
+      "default_assumption": "Structural avoidance (cleaner design, no perf penalty); 'logic' interpretation is over-literal",
+      "user_question": "By '충돌 방지 로직', do you require explicit arbitration hardware, or is structural avoidance (no conflicts possible by design) acceptable?"
+    },
+    {
+      "challenge_id": "C-003",
+      "severity": "HIGH",
+      "source_section": "user_inline_spec.Core_Challenges#3 (Data Reuse, AGU)",
+      "current_interpretation": "AGU supports both WS and OS modes (run-time selectable).",
+      "alternative_interpretation": "'Weight Stationary나 Output Stationary 방식을 지원하는' (Weight-Stationary OR Output-Stationary, supporting one) — could mean compile-time choice of ONE dataflow, not both runtime-selectable.",
+      "rtl_impact": "If one-of-N: AGU simplifies (~30% gate reduction), but loses flexibility. Architecture changes from L10 to L1 or L2.",
+      "resolution_status": "PENDING_USER",
+      "default_assumption": "Both run-time (more flexible; '나' can mean inclusive 'or')",
+      "user_question": "Do you require both WS and OS dataflows in the same RTL (run-time mode select), or pick one?"
+    },
+    {
+      "challenge_id": "C-004",
+      "severity": "MEDIUM",
+      "source_section": "user_inline_spec (no SA size specified)",
+      "current_interpretation": "Default 16x16 SA assumed.",
+      "alternative_interpretation": "User has a target SA size in mind that affects bank count, skew depth, and DMA bandwidth.",
+      "rtl_impact": "Bank count and skew FIFO total area scale with N. SRAM total area scales with N×bank_depth.",
+      "resolution_status": "OPEN-1-002",
+      "default_assumption": "16x16 (mid-tier)",
+      "user_question": "What is the target Systolic Array dimension (NxN)?"
+    },
+    {
+      "challenge_id": "C-005",
+      "severity": "MEDIUM",
+      "source_section": "user_inline_spec (no datatype specified)",
+      "current_interpretation": "INT8 act / INT8 wgt / INT32 acc.",
+      "alternative_interpretation": "Could be FP16/BFP16 for training scenarios, or INT4/INT16 variants.",
+      "rtl_impact": "Bank width (8 vs 16 vs 32 bits) and SRAM total area change. PE compatibility constrained.",
+      "resolution_status": "OPEN-1-008",
+      "default_assumption": "INT8/INT8/INT32",
+      "user_question": "What datatype profile (act/wgt/accumulator)?"
+    },
+    {
+      "challenge_id": "C-006",
+      "severity": "MEDIUM",
+      "source_section": "user_inline_spec (DMA scope unclear)",
+      "current_interpretation": "AXI4 DMA included by default.",
+      "alternative_interpretation": "User scoped to SRAM↔SA only; DMA may be a separate IP.",
+      "rtl_impact": "If DMA excluded, ~30% gate reduction; verification scope reduces; need external DMA controller.",
+      "resolution_status": "OPEN-1-006",
+      "default_assumption": "Include AXI4 DMA",
+      "user_question": "Is external DMA (DRAM↔SRAM) part of this design's scope?"
+    },
+    {
+      "challenge_id": "C-007",
+      "severity": "MEDIUM",
+      "source_section": "user_inline_spec (clock frequency not specified)",
+      "current_interpretation": "1.0 GHz target at 28nm.",
+      "alternative_interpretation": "Could target 500 MHz (FPGA prototype) or 2.0 GHz (advanced node).",
+      "rtl_impact": "Pipeline depth in AGU and skew FIFO drain control changes; SRAM choice changes.",
+      "resolution_status": "OPEN-1-010 + REQ-P-004",
+      "default_assumption": "1.0 GHz / 28nm",
+      "user_question": "Target clock frequency and process node?"
+    },
+    {
+      "challenge_id": "C-008",
+      "severity": "MEDIUM",
+      "source_section": "user_inline_spec (verification not specified)",
+      "current_interpretation": "cocotb + C reference model assumed.",
+      "alternative_interpretation": "User may require UVM (commercial simulator), or formal-only.",
+      "rtl_impact": "Verification toolchain choice; reference model language; coverage methodology.",
+      "resolution_status": "Phase 5 decision",
+      "default_assumption": "cocotb + C model (project default)",
+      "user_question": "Verification methodology preference (cocotb / UVM / formal)?"
+    },
+    {
+      "challenge_id": "C-009",
+      "severity": "LOW",
+      "source_section": "io_definition.json (config protocol)",
+      "current_interpretation": "APB selected by default for config.",
+      "alternative_interpretation": "AXI4-Lite is more common in modern SoCs.",
+      "rtl_impact": "Few hundred gates difference; mostly verification IP availability.",
+      "resolution_status": "OPEN-1-009",
+      "default_assumption": "APB",
+      "user_question": "Configuration bus protocol (APB / AXI4-Lite)?"
+    },
+    {
+      "challenge_id": "C-010",
+      "severity": "LOW",
+      "source_section": "iron-requirements REQ-F-005 (skew depth)",
+      "current_interpretation": "Per-row depth = i, per-col depth = j (linear schedule).",
+      "alternative_interpretation": "Could use broadcast-then-skew at PE side (depth=0 at engine, skew handled in SA).",
+      "rtl_impact": "Removes skew FIFOs from Tiling Engine but couples to PE microarch (back to L3).",
+      "resolution_status": "OPEN-1-001 (covers via candidate selection L3 vs L10)",
+      "default_assumption": "Engine-side skew (L10) for decoupling",
+      "user_question": "Should skew injection be inside Tiling Engine (engine-side, decoupled) or pushed to PE (PE-side, coupled)?"
+    },
+    {
+      "challenge_id": "C-011",
+      "severity": "LOW",
+      "source_section": "iron-requirements REQ-P-001 (95% utilization)",
+      "current_interpretation": "95% utilization measured over multi-tile workload, excluding initial fill / final drain.",
+      "alternative_interpretation": "User said '극대화' (maximize) — could mean 100% strict, not 95%.",
+      "rtl_impact": "Stricter target may force triple-buffer (extra SRAM area).",
+      "resolution_status": "Open for user input; 95% chosen as practical target",
+      "default_assumption": "95% (industry-typical for double-buffered SA)",
+      "user_question": "Is 95% PE utilization acceptable, or strict 100%?"
+    }
+  ],
+  "summary": {
+    "total_challenges": 11,
+    "high_count": 3,
+    "medium_count": 5,
+    "low_count": 3,
+    "not_genuine_count": 0,
+    "resolved_count": 0,
+    "documented_count": 11,
+    "pending_user_count": 11,
+    "max_budget": 30,
+    "within_budget": true
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "internal/open-requirements-v1",
+  "phase": "phase-2-architecture",
+  "design": "Memory Subsystem Data Tiling Engine",
+  "date": "2026-05-07",
+  "target_phase": "phase-3-uarch",
+  "open_items": [
+    {
+      "id": "OPEN-2-001",
+      "topic": "SRAM wrapper variant per macro group",
+      "context": "Phase 2 classifies sram_*_bank_group as local SRAM with 1 RW port in single sys_clk domain. Phase 3 must select SP / TP / DP wrapper based on actual fill/compute concurrency model and SRAM compiler availability.",
+      "candidates": [
+        {"name": "SP (single-port) per buffer half", "pro": "smallest macro area", "default": true},
+        {"name": "TP (two-port: 1R + 1W)", "pro": "supports concurrent fill+read on same buffer half", "con": "larger macro area"},
+        {"name": "DP (dual-port)", "pro": "supports cross-domain access", "con": "largest area; only needed if i_pclk separate"}
+      ],
+      "evaluation_criteria": ["SRAM compiler availability at 28nm", "Buffer-half realization choice (OPEN-2-005)", "Cross-domain fill (CDC analysis)"],
+      "related_iron": ["REQ-A-003", "REQ-F-009"],
+      "resolution_expected": "Phase 3 uarch designer + Phase 3 STA review"
+    },
+    {
+      "id": "OPEN-2-002",
+      "topic": "apb_regfile clock domain",
+      "context": "io_definition.json names i_pclk separately from sys_clk. Phase 2 default assumes single domain (i_pclk == sys_clk). If host bus runs at different frequency, CDC synchronizers required for tile_start, status flags, and register-write commit.",
+      "candidates": [
+        {"name": "Single domain (i_pclk = sys_clk)", "pro": "no CDC", "default": true},
+        {"name": "Separate i_pclk domain with full CDC", "pro": "host bus flexibility", "con": "+10 cycles latency, CDC verification"}
+      ],
+      "evaluation_criteria": ["Host bus clock plan", "CDC verification effort"],
+      "related_iron": ["REQ-F-006", "REQ-F-011"],
+      "resolution_expected": "Phase 3 uarch + CDC reviewer"
+    },
+    {
+      "id": "OPEN-2-003",
+      "topic": "AGU multiplier pipelining",
+      "context": "AGU critical path budget is 0.60 ns. Combinational counter→mul→adder→per-lane-add path may exceed budget at SS corner. Phase 3 may need to insert 1 pipeline stage between mul and adder tree.",
+      "candidates": [
+        {"name": "Combinational (no pipeline)", "pro": "1-cycle address latency to first valid", "default": true},
+        {"name": "1-stage pipeline at adder tree", "pro": "timing closure margin", "con": "+1 cycle to first-valid latency, REQ-F-004 ac4 affected (≤ 1 stage allowed)"}
+      ],
+      "evaluation_criteria": ["Synthesis timing reports at SS corner", "REQ-F-004 ac4 compliance"],
+      "related_iron": ["REQ-F-004", "REQ-A-005"],
+      "resolution_expected": "Phase 3 uarch + Phase 3 synthesis estimate"
+    },
+    {
+      "id": "OPEN-2-004",
+      "topic": "Skew FIFO realization (shift-reg vs reg-array with head/tail)",
+      "context": "REQ-A-011 requires register-array FIFOs. Two implementations: (a) shift register chain (depth fixed at synth time, simplest); (b) head/tail pointer FIFO (more flexible, slightly larger control logic).",
+      "candidates": [
+        {"name": "Shift register chain", "pro": "simplest, smallest control logic", "default": true},
+        {"name": "Head/tail pointer FIFO", "pro": "supports runtime depth adjust", "con": "extra control logic for fixed-depth case"}
+      ],
+      "evaluation_criteria": ["Phase 3 area/timing comparison", "Future-flexibility for depth-adjustable variants"],
+      "related_iron": ["REQ-A-011", "REQ-F-005"],
+      "resolution_expected": "Phase 3 uarch"
+    },
+    {
+      "id": "OPEN-2-005",
+      "topic": "Buffer-half realization (depth-doubled macro vs paired macros)",
+      "context": "REQ-A-004 mandates 2-buffer ping-pong. Two physical realizations: (a) one SRAM macro per bank with depth = 2× tile_depth, address MSB selects buffer; (b) two SRAM macros per bank with mux at port boundary.",
+      "candidates": [
+        {"name": "Depth-doubled macro", "pro": "fewer macros (16 vs 32 per group)", "con": "macro size 128 KiB may exceed compiler max"},
+        {"name": "Paired macros", "pro": "smaller macros, easier compiler fit", "con": "+mux per bank, +area in mux logic", "default": true}
+      ],
+      "evaluation_criteria": ["28nm SRAM compiler max macro size", "Per-macro area vs mux area trade-off"],
+      "related_iron": ["REQ-A-003", "REQ-A-004", "REQ-F-001"],
+      "resolution_expected": "Phase 3 uarch + SRAM compiler vendor confirmation"
+    }
+  ],
+  "summary": {
+    "open_count": 5,
+    "high_priority_for_phase_3": ["OPEN-2-001", "OPEN-2-005"]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "internal/timing-constraints-v1",
+  "phase": "phase-1-research",
+  "design": "Memory Subsystem Data Tiling Engine",
+  "date": "2026-05-07",
+  "note": "Phase 1 rough estimates only; Phase 2 architecture refines per-block budgets.",
+  "global": {
+    "target_frequency_mhz": 1000,
+    "clock_period_ns": 1.0,
+    "clock_uncertainty_ns": 0.10,
+    "input_delay_ns": 0.20,
+    "output_delay_ns": 0.20,
+    "process_node": "28nm (assumed; OPEN-1-010)",
+    "operating_corner": "TT 0.85V 25C (typical); SS 0.80V 125C (worst-case sign-off)"
+  },
+  "block_budgets": [
+    {
+      "block": "AGU (Address Generation Unit)",
+      "throughput_target": "N read addrs/cycle for N=16 (16 simultaneous addrs at 1 GHz)",
+      "latency_budget_cycles": 1,
+      "comb_path_budget_ns": 0.60,
+      "register_count_estimate": 200,
+      "notes": "Counter-cascade affine; 4-loop nest. Critical path: stride multiplexer + base adder."
+    },
+    {
+      "block": "SRAM Bank (per-bank interface)",
+      "throughput_target": "1 R or 1 W per cycle per bank",
+      "latency_budget_cycles": 1,
+      "comb_path_budget_ns": 0.30,
+      "notes": "Setup/hold per SRAM compiler datasheet (TBD)."
+    },
+    {
+      "block": "Skew Injection FIFO (per row/col)",
+      "throughput_target": "1 element/cycle/edge",
+      "latency_budget_cycles": "= row_idx (variable, 0..N-1)",
+      "comb_path_budget_ns": 0.20,
+      "depth_per_row": "0..N-1 entries",
+      "notes": "Simple shift register or small SRAM-based FIFO."
+    },
+    {
+      "block": "Tile Controller / FSM",
+      "throughput_target": "1 tile transition per tile boundary (~tens of cycles per transition)",
+      "latency_budget_cycles": 2,
+      "comb_path_budget_ns": 0.50,
+      "fsm_states_estimate": 8,
+      "notes": "Idle/Configure/Fill/Compute/Drain/Done states + abort branches."
+    },
+    {
+      "block": "APB Configuration Register File",
+      "throughput_target": "1 transaction per 2 cycles (APB protocol)",
+      "latency_budget_cycles": 2,
+      "comb_path_budget_ns": 0.50,
+      "register_count_estimate": 24,
+      "notes": "32-bit registers; total ~96 bytes register space."
+    },
+    {
+      "block": "AXI4 DMA Engine (optional)",
+      "throughput_target": "1 beat/cycle at AXI clock; up to 64-bit AXI data",
+      "latency_budget_cycles": "Pipelined, 4-8 cycles fill-to-write",
+      "comb_path_budget_ns": 0.70,
+      "notes": "Conditional on OPEN-1-006."
+    },
+    {
+      "block": "Bank Read Mux + Pipeline Register",
+      "throughput_target": "N data words/cycle to skew FIFOs",
+      "latency_budget_cycles": 1,
+      "comb_path_budget_ns": 0.40,
+      "notes": "1-cycle pipeline between SRAM read data and skew FIFO push."
+    }
+  ],
+  "throughput_summary": {
+    "steady_state_pe_utilization_target": "≥ 95%",
+    "address_generation_rate": "N + N + N = 3N addrs/cycle (act/wgt/out, N=16 → 48 addrs/cycle)",
+    "sram_bank_read_rate": "2N reads/cycle (N act + N wgt)",
+    "sram_bank_write_rate": "N writes/cycle (output drain)",
+    "tile_transition_overhead_cycles": 0
+  },
+  "latency_summary": {
+    "first_tile_fill_cycles_estimate": "tile_size_bytes / fill_bw + (2N + max_skew)",
+    "tile_done_to_next_tile_compute_cycles": 0,
+    "configure_to_first_tile_compute_cycles": "TBD (Phase 2)"
+  },
+  "constraint_caveats": [
+    "Frequency target depends on process node confirmation (OPEN-1-010).",
+    "SRAM access latency depends on vendor compiler choice (default 1 cycle assumed).",
+    "AXI clock domain may differ from sys_clk (CDC analysis required in Phase 3)."
+  ]
+}

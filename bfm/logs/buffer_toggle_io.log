@@ -1,0 +1,6 @@
+# Per-block I/O log: block=buffer_toggle
+# Format: cycle,dir,signal,addr_or_idx,data
+0,RESET,sys_rst_n,0,0
+30,STATE,compute_buf_idx,0,0
+30,STATE,fill_buf_idx,0,1
+127,EVENT,buffer_toggle_pulse,0,1

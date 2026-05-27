@@ -1,0 +1,162 @@
+[
+  {
+    "sessionId": "aa8cd65a-bde3-4215-b8d4-9d50bbe659ec",
+    "reason": "clear",
+    "endedAt": "2026-05-19T11:31:33.677Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "cdf207f2-1516-464c-b132-8c260eea3587",
+    "reason": "prompt_input_exit",
+    "endedAt": "2026-05-19T11:40:16.186Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "5dfd5525-119f-4101-b89d-50de94268bb1",
+    "reason": "prompt_input_exit",
+    "endedAt": "2026-05-19T16:35:35.404Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "6df668c8-7baa-4cc8-a1b6-03f28788629c",
+    "reason": "clear",
+    "endedAt": "2026-05-19T16:35:57.761Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "6d2aa51e-c29c-495d-8d96-fab2ade7edee",
+    "reason": "clear",
+    "endedAt": "2026-05-19T16:40:30.023Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "3cf6c42d-ef9a-4a83-8104-a769768caa36",
+    "reason": "clear",
+    "endedAt": "2026-05-19T16:44:23.021Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "b01dbcbc-0ec2-46c3-8ca8-8e42f2f44780",
+    "reason": "other",
+    "endedAt": "2026-05-19T17:44:15.476Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "e219a25a-1cd4-442e-8bbd-901b7c4b111f",
+    "reason": "clear",
+    "endedAt": "2026-05-20T00:19:46.807Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "3232e374-76ce-4716-a23e-1e980fa3a23f",
+    "reason": "clear",
+    "endedAt": "2026-05-20T00:36:51.411Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "c9554e64-174c-439e-a6a3-108bddf1158d",
+    "reason": "prompt_input_exit",
+    "endedAt": "2026-05-20T04:32:40.446Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "f7ca55ea-919c-48fe-a750-50a18c0d1a2e",
+    "reason": "clear",
+    "endedAt": "2026-05-20T05:18:41.943Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "63f1159e-3978-4504-974e-d7a2e853fbd9",
+    "reason": "clear",
+    "endedAt": "2026-05-20T05:41:44.802Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "745d1049-d76c-401f-9e72-f678f12c9c6f",
+    "reason": "clear",
+    "endedAt": "2026-05-20T05:50:13.807Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "dcb0bae4-9b15-42af-b0b8-df24e4af5de1",
+    "reason": "clear",
+    "endedAt": "2026-05-20T05:58:57.652Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "997722e3-8e74-4fbb-9704-5f8d952b0f20",
+    "reason": "prompt_input_exit",
+    "endedAt": "2026-05-20T06:50:29.513Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "81a66922-31bc-4dba-b8f0-9ce6b21d1d02",
+    "reason": "clear",
+    "endedAt": "2026-05-20T10:40:17.995Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "caaa6f57-2ace-43f8-bda5-9c456d8aee35",
+    "reason": "clear",
+    "endedAt": "2026-05-20T15:39:59.715Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "9f14c699-77ca-4c42-953a-dd01137d7dcf",
+    "reason": "prompt_input_exit",
+    "endedAt": "2026-05-20T15:49:18.591Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "840f8548-0147-41e3-a8a4-f5f0a7f86e5a",
+    "reason": "clear",
+    "endedAt": "2026-05-27T15:03:00.438Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  },
+  {
+    "sessionId": "fb1f6a77-4ab6-48bc-b664-5895db994e3d",
+    "reason": "clear",
+    "endedAt": "2026-05-27T15:15:07.090Z",
+    "feature": null,
+    "phase": null,
+    "progress": null
+  }
+]

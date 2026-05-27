@@ -1,0 +1,126 @@
+{
+  "$schema": "internal/io-definition-v1",
+  "phase": "phase-1-research",
+  "design": "Memory Subsystem Data Tiling Engine",
+  "date": "2026-05-07",
+  "naming_convention": {
+    "input_prefix": "i_",
+    "output_prefix": "o_",
+    "bidir_prefix": "io_",
+    "clock": "sys_clk",
+    "reset": "sys_rst_n (active-low async assert / sync deassert)"
+  },
+  "parameters": [
+    {"name": "N", "type": "integer", "default": 16, "description": "Systolic array dimension (NxN PEs)"},
+    {"name": "DATA_W", "type": "integer", "default": 8, "description": "Activation/weight datatype width (bits)"},
+    {"name": "ACC_W", "type": "integer", "default": 32, "description": "Output accumulator width (bits)"},
+    {"name": "ADDR_W", "type": "integer", "default": 16, "description": "SRAM bank address width"},
+    {"name": "BANK_DEPTH", "type": "integer", "default": 65536, "description": "Per-bank SRAM depth (entries) — 64 KiB at 8-bit width per OPEN-1-003 default"}
+  ],
+  "ports": {
+    "clock_reset": [
+      {"name": "sys_clk", "dir": "in", "width": 1, "description": "System clock (1.0 GHz target)"},
+      {"name": "sys_rst_n", "dir": "in", "width": 1, "description": "Active-low system reset, async assert / sync deassert"}
+    ],
+    "configuration_interface": {
+      "protocol": "APB (default, see OPEN-1-009)",
+      "ports": [
+        {"name": "i_pclk", "dir": "in", "width": 1, "description": "APB clock (may equal sys_clk)"},
+        {"name": "i_presetn", "dir": "in", "width": 1, "description": "APB reset"},
+        {"name": "i_psel", "dir": "in", "width": 1, "description": "APB peripheral select"},
+        {"name": "i_penable", "dir": "in", "width": 1, "description": "APB enable strobe"},
+        {"name": "i_pwrite", "dir": "in", "width": 1, "description": "APB write/read"},
+        {"name": "i_paddr", "dir": "in", "width": 12, "description": "APB address (4 KiB register space)"},
+        {"name": "i_pwdata", "dir": "in", "width": 32, "description": "APB write data"},
+        {"name": "o_prdata", "dir": "out", "width": 32, "description": "APB read data"},
+        {"name": "o_pready", "dir": "out", "width": 1, "description": "APB transfer ready"}
+      ]
+    },
+    "tile_lifecycle_control": [
+      {"name": "i_tile_start", "dir": "in", "width": 1, "description": "Pulse: begin processing the configured tile"},
+      {"name": "i_tile_abort", "dir": "in", "width": 1, "description": "Pulse: abort current tile"},
+      {"name": "o_tile_done", "dir": "out", "width": 1, "description": "Pulse: tile completed (PE drained, output written)"},
+      {"name": "o_tile_busy", "dir": "out", "width": 1, "description": "Level: tile currently processing"},
+      {"name": "o_buffer_idx", "dir": "out", "width": 1, "description": "Current ping-pong buffer index (debug)"},
+      {"name": "o_irq", "dir": "out", "width": 1, "description": "Interrupt: tile_done or error"}
+    ],
+    "systolic_array_act_edge": [
+      {"name": "o_act_data", "dir": "out", "width": "DATA_W * N", "description": "Activation row vector to SA west edge (N rows)"},
+      {"name": "o_act_valid", "dir": "out", "width": "N", "description": "Per-row valid"},
+      {"name": "i_act_ready", "dir": "in", "width": "N", "description": "Per-row ready (backpressure from SA)"}
+    ],
+    "systolic_array_wgt_edge": [
+      {"name": "o_wgt_data", "dir": "out", "width": "DATA_W * N", "description": "Weight col vector to SA north edge (N cols)"},
+      {"name": "o_wgt_valid", "dir": "out", "width": "N", "description": "Per-col valid"},
+      {"name": "i_wgt_ready", "dir": "in", "width": "N", "description": "Per-col ready"}
+    ],
+    "systolic_array_out_edge": [
+      {"name": "i_out_data", "dir": "in", "width": "ACC_W * N", "description": "Result vector from SA south edge (N cols)"},
+      {"name": "i_out_valid", "dir": "in", "width": "N", "description": "Per-col valid from SA"},
+      {"name": "o_out_ready", "dir": "out", "width": "N", "description": "Per-col ready (backpressure to SA)"}
+    ],
+    "external_dma_interface_optional": {
+      "scope_note": "CONDITIONAL on OPEN-1-006 resolution. Default per OPEN-1-006 = include AXI4 DMA. If user excludes DMA, omit this entire group from RTL boundary.",
+      "protocol": "AXI4 (DMA master)",
+      "ports": [
+        {"name": "o_dma_arvalid", "dir": "out", "width": 1, "description": "AXI AR valid"},
+        {"name": "i_dma_arready", "dir": "in", "width": 1, "description": "AXI AR ready"},
+        {"name": "o_dma_araddr", "dir": "out", "width": 32, "description": "AXI AR address"},
+        {"name": "o_dma_arlen", "dir": "out", "width": 8, "description": "AXI AR burst length"},
+        {"name": "o_dma_arsize", "dir": "out", "width": 3, "description": "AXI AR transfer size"},
+        {"name": "o_dma_arburst", "dir": "out", "width": 2, "description": "AXI AR burst type"},
+        {"name": "i_dma_rvalid", "dir": "in", "width": 1, "description": "AXI R valid"},
+        {"name": "o_dma_rready", "dir": "out", "width": 1, "description": "AXI R ready"},
+        {"name": "i_dma_rdata", "dir": "in", "width": 64, "description": "AXI R data"},
+        {"name": "i_dma_rlast", "dir": "in", "width": 1, "description": "AXI R last beat"},
+        {"name": "o_dma_awvalid", "dir": "out", "width": 1, "description": "AXI AW valid"},
+        {"name": "i_dma_awready", "dir": "in", "width": 1, "description": "AXI AW ready"},
+        {"name": "o_dma_awaddr", "dir": "out", "width": 32, "description": "AXI AW address"},
+        {"name": "o_dma_awlen", "dir": "out", "width": 8, "description": "AXI AW burst length"},
+        {"name": "o_dma_wvalid", "dir": "out", "width": 1, "description": "AXI W valid"},
+        {"name": "i_dma_wready", "dir": "in", "width": 1, "description": "AXI W ready"},
+        {"name": "o_dma_wdata", "dir": "out", "width": 64, "description": "AXI W data"},
+        {"name": "o_dma_wlast", "dir": "out", "width": 1, "description": "AXI W last beat"},
+        {"name": "i_dma_bvalid", "dir": "in", "width": 1, "description": "AXI B valid"},
+        {"name": "o_dma_bready", "dir": "out", "width": 1, "description": "AXI B ready"}
+      ]
+    },
+    "sram_bank_interface_per_bank": {
+      "description": "Per-bank port; design instantiates 3*N banks total (act, wgt, out) — scope clarification needed",
+      "ports_per_bank": [
+        {"name": "o_sram_cs_n", "dir": "out", "width": 1, "description": "SRAM chip select (active-low)"},
+        {"name": "o_sram_we_n", "dir": "out", "width": 1, "description": "SRAM write enable (active-low)"},
+        {"name": "o_sram_addr", "dir": "out", "width": "ADDR_W", "description": "SRAM address"},
+        {"name": "o_sram_wdata", "dir": "out", "width": "DATA_W (act/wgt) or ACC_W (out)", "description": "SRAM write data"},
+        {"name": "i_sram_rdata", "dir": "in", "width": "DATA_W or ACC_W", "description": "SRAM read data (1-cycle latency)"}
+      ]
+    }
+  },
+  "register_map_outline": [
+    {"offset": "0x000", "name": "CTRL", "fields": ["enable", "tile_start", "soft_rst", "irq_en"]},
+    {"offset": "0x004", "name": "STATUS", "fields": ["busy", "done", "error", "buffer_idx"]},
+    {"offset": "0x008", "name": "MODE", "fields": ["dataflow_mode (WS=0, OS=1)", "datatype"]},
+    {"offset": "0x010", "name": "TILE_M", "fields": ["m_size"]},
+    {"offset": "0x014", "name": "TILE_N", "fields": ["n_size"]},
+    {"offset": "0x018", "name": "TILE_K", "fields": ["k_size"]},
+    {"offset": "0x020", "name": "ACT_BASE", "fields": ["addr"]},
+    {"offset": "0x024", "name": "ACT_STRIDE_M", "fields": ["stride"]},
+    {"offset": "0x028", "name": "ACT_STRIDE_K", "fields": ["stride"]},
+    {"offset": "0x030", "name": "WGT_BASE", "fields": ["addr"]},
+    {"offset": "0x034", "name": "WGT_STRIDE_K", "fields": ["stride"]},
+    {"offset": "0x038", "name": "WGT_STRIDE_N", "fields": ["stride"]},
+    {"offset": "0x040", "name": "OUT_BASE", "fields": ["addr"]},
+    {"offset": "0x044", "name": "OUT_STRIDE_M", "fields": ["stride"]},
+    {"offset": "0x048", "name": "OUT_STRIDE_N", "fields": ["stride"]},
+    {"offset": "0x050", "name": "DMA_SRC_BASE", "fields": ["dram_addr"]},
+    {"offset": "0x054", "name": "DMA_DST_BASE", "fields": ["sram_offset"]},
+    {"offset": "0x058", "name": "DMA_LEN", "fields": ["bytes"]}
+  ],
+  "io_review_notes": [
+    "All input ports use i_ prefix, output ports use o_ prefix (project convention).",
+    "Single clock domain: sys_clk. APB clock i_pclk may be the same domain or separate (CDC-flag for Phase 3).",
+    "Single async-assert / sync-deassert reset: sys_rst_n.",
+    "Per-bank SRAM port count = 3*N banks (e.g., N=16 → 48 banks); SRAM compiler instantiation in Phase 3.",
+    "DMA interface is 1 AXI4 master; descriptor support TBD per OPEN-1-006."
+  ]
+}

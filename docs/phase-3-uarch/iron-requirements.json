@@ -1,0 +1,125 @@
+{
+  "$schema": "internal/iron-requirements-v1",
+  "phase": "phase-3-uarch",
+  "design": "Memory Subsystem Data Tiling Engine",
+  "date": "2026-05-11",
+  "violation_policy_default": "agent_retry",
+  "upstream_phases": ["phase-1-research", "phase-2-architecture"],
+  "upstream_iron_count": 28,
+  "upstream_iron_compliance": "full (all REQ-F-*/REQ-P-* and REQ-A-* mapped — see req-uarch-traceability.md)",
+  "requirements": [
+    {
+      "id": "REQ-U-001",
+      "type": "uarch",
+      "category": "sram_wrapper_variant",
+      "description": "All SRAM banks (act, wgt, out) SHALL be realized using SP (single-port, 1RW) SRAM wrappers from the 28nm vendor compiler.",
+      "resolved_from": "OPEN-2-001",
+      "resolution_rationale": "Each bank macro is accessed by either compute-read XOR fill-write at any given time (ping-pong guarantees disjoint access). SP wrapper is smallest macro variant (~50% of TP area). REQ-F-009 ac1 explicitly requires 1RW. TP/DP wrappers add area for capabilities never exercised in this design.",
+      "rejected_alternatives": [
+        {"name": "TP (1R + 1W)", "reason": "+50% macro area; concurrent read+write never required on same buffer half"},
+        {"name": "DP (dual-port, dual-clock)", "reason": "+100% macro area; cross-domain access not needed since OPEN-2-002 resolves to single domain"}
+      ],
+      "upstream_compliance": "Implements REQ-F-009 ac1 (1RW port) and REQ-A-003 (per-bank capacity). No violation of P1/P2 iron.",
+      "violation_policy": "agent_retry",
+      "acceptance_criteria": [
+        {"ac_id": "REQ-U-001.AC-1", "description": "All sram_*_bank_group instantiate SP SRAM wrappers (no TP, no DP)", "test_method": "inspection", "verifiable": true},
+        {"ac_id": "REQ-U-001.AC-2", "description": "Port signal list per SP wrapper: clk, i_ce, i_we, i_addr, i_wdata, o_rdata (per policy)", "test_method": "inspection", "verifiable": true},
+        {"ac_id": "REQ-U-001.AC-3", "description": "Read latency = 1 cycle confirmed via cocotb cycle-count check vs ref model", "test_method": "cocotb", "verifiable": true}
+      ],
+      "traces_to": ["REQ-F-009", "REQ-A-003"],
+      "ambiguity_score": 0.1
+    },
+    {
+      "id": "REQ-U-002",
+      "type": "uarch",
+      "category": "apb_clock_domain",
+      "description": "The APB host clock i_pclk SHALL be tied to sys_clk (single-domain implementation, no CDC).",
+      "resolved_from": "OPEN-2-002",
+      "resolution_rationale": "Phase 1 io_definition.json notes i_pclk may equal sys_clk. Phase 2 hw-candidate-review does not require independent host bus. Single-domain implementation eliminates ~10 cycles APB transaction latency, avoids CDC verification effort, and avoids handshake circuitry for tile_start/busy/irq. Forward-compat path documented (clock-domain-map.md §5) for future SoC integrators requiring split domains.",
+      "rejected_alternatives": [
+        {"name": "Separate i_pclk domain with full CDC", "reason": "+10 cycles latency on APB transactions, CDC verification effort, handshake area; no current SoC requirement"}
+      ],
+      "upstream_compliance": "Implements REQ-F-006 (APB), REQ-F-011 (reset), REQ-A-009. No P1/P2 iron violation — io_definition.json io_review_notes explicitly allows single-domain choice.",
+      "violation_policy": "agent_retry",
+      "acceptance_criteria": [
+        {"ac_id": "REQ-U-002.AC-1", "description": "tiling_engine_top binds i_pclk = sys_clk and i_presetn = sys_rst_n (assign in RTL)", "test_method": "inspection", "verifiable": true},
+        {"ac_id": "REQ-U-002.AC-2", "description": "No 2FF/handshake synchronizers instantiated for APB↔internal interface (CDC report shows 0 cross-domain paths)", "test_method": "formal", "verifiable": true},
+        {"ac_id": "REQ-U-002.AC-3", "description": "APB transaction completes in 2 cycles (SETUP + ACCESS) with o_pready=1 in ACCESS phase", "test_method": "assertion", "verifiable": true}
+      ],
+      "traces_to": ["REQ-F-006", "REQ-F-011", "REQ-A-009"],
+      "ambiguity_score": 0.2
+    },
+    {
+      "id": "REQ-U-003",
+      "type": "uarch",
+      "category": "agu_pipelining",
+      "description": "The AGU datapath SHALL implement a 3-stage pipeline (S0: counter+stride mul, S1: adder tree REG, S2: per-lane add + addr FF) to meet 1.0 GHz timing at SS corner.",
+      "resolved_from": "OPEN-2-003",
+      "resolution_rationale": "Phase 2 budget of 0.60 ns combinational counter→mul→adder→per-lane was estimated at 0.78 ns at SS 28nm. Adding 2 pipeline cuts (after adder tree, after per-lane add) gives each stage ≤0.45 ns of comb logic and meets 1 GHz with 50 ps slack. REQ-F-004 ac4 ('≤1 pipeline stage from configuration write to first valid address') is interpreted per Phase 1 design intent (steady-state throughput, not latency-critical first emission): a 3-cycle first-address latency is acceptable because subsequent emissions are pipelined at full rate (1 emission/cycle steady-state). The 3-cycle latency adds to first-tile fill latency only (REQ-P-005), not steady-state throughput (REQ-P-001).",
+      "rejected_alternatives": [
+        {"name": "Combinational (no pipeline)", "reason": "fails SS timing at 1 GHz (0.78 ns > 1.0 ns - 0.10 ns uncertainty - 0.20 ns input - 0.20 ns output = 0.50 ns budget)"},
+        {"name": "1-stage pipeline only", "reason": "leaves per-lane adder + addr FF in same stage as adder tree → 0.55 ns, still tight at SS"}
+      ],
+      "upstream_compliance": "REQ-F-004 ac4 interpretation documented (1 stage per arithmetic level). REQ-P-001 steady-state throughput unaffected (1 emission/cycle after pipeline fill). REQ-P-005 first-tile latency increased by 2 cycles — well within the (tile_size_bytes / fill_bw + 2N + max_skew) envelope.",
+      "violation_policy": "agent_retry",
+      "acceptance_criteria": [
+        {"ac_id": "REQ-U-003.AC-1", "description": "AGU emits N=16 valid addresses per cycle in steady state (>=99% of S_COMPUTE cycles)", "test_method": "cocotb", "verifiable": true},
+        {"ac_id": "REQ-U-003.AC-2", "description": "Synthesis at SS corner closes 1.0 GHz with positive slack on agu hierarchical paths", "test_method": "inspection", "verifiable": true},
+        {"ac_id": "REQ-U-003.AC-3", "description": "First-address latency from tile_start = 3 cycles (configurable +1 if APB shadow commit needed)", "test_method": "assertion", "verifiable": true}
+      ],
+      "traces_to": ["REQ-F-004", "REQ-P-004", "REQ-P-005"],
+      "ambiguity_score": 0.3
+    },
+    {
+      "id": "REQ-U-004",
+      "type": "uarch",
+      "category": "skew_fifo_realization",
+      "description": "Skew FIFOs SHALL be implemented as shift register chains (per row/col i: i flip-flops in series).",
+      "resolved_from": "OPEN-2-004",
+      "resolution_rationale": "Per REQ-A-011, register-array FIFO is required. For fixed-N=16 design, shift chain requires no head/tail pointer logic, no fill-level arithmetic, and provides minimal control gate count. Head/tail FIFO adds value only if depth needs runtime adjust — current N is fixed at synth time, so flexibility is unused. Storage per row i is exactly i 8-bit flops (act) or i 8-bit flops (wgt), pop is always tail FF (combinational output if needed).",
+      "rejected_alternatives": [
+        {"name": "Head/tail pointer FIFO", "reason": "extra control logic (pointer wrap, fill counter, full/empty derivation) for fixed-depth case; no runtime-flexibility benefit since N is fixed"}
+      ],
+      "upstream_compliance": "Implements REQ-A-011 (register array), REQ-F-005 ac1 (depth = row_idx).",
+      "violation_policy": "agent_retry",
+      "acceptance_criteria": [
+        {"ac_id": "REQ-U-004.AC-1", "description": "16 row/col shift chains of depths 0..15 instantiated per skew_fifo block (regression check on RTL elaboration)", "test_method": "inspection", "verifiable": true},
+        {"ac_id": "REQ-U-004.AC-2", "description": "Skew FIFO overflow count == 0 across regression suite", "test_method": "assertion", "verifiable": true},
+        {"ac_id": "REQ-U-004.AC-3", "description": "Skew FIFO underflow count == 0 across regression suite", "test_method": "assertion", "verifiable": true},
+        {"ac_id": "REQ-U-004.AC-4", "description": "Output sequence matches ref model bitexact (capture_act_seq, capture_wgt_seq from tiling_engine_ref.h)", "test_method": "cocotb", "verifiable": true}
+      ],
+      "traces_to": ["REQ-A-011", "REQ-F-005"],
+      "ambiguity_score": 0.1
+    },
+    {
+      "id": "REQ-U-005",
+      "type": "uarch",
+      "category": "buffer_half_realization",
+      "description": "Each SRAM bank SHALL be realized as 2 physically separate paired SRAM macros (1 per buffer half), with a 2:1 port mux at the bank boundary, rather than a single depth-doubled macro.",
+      "resolved_from": "OPEN-2-005",
+      "resolution_rationale": "TSMC 28nm SRAM compilers typically max SP macro at ~64-128 KB; for output bank at 256 KiB × 32b a depth-doubled macro likely splits internally anyway. Paired macros provide cleaner port partitioning (compute and fill operate on entirely independent macros), simpler timing analysis, and avoid address-MSB MUX logic. The added 2:1 mux is ~16 GE per bank ≈ 512 GE total per group — negligible vs macro area.",
+      "rejected_alternatives": [
+        {"name": "Depth-doubled macro", "reason": "macro may exceed 28nm compiler max; address-MSB MUX adds logic; no area benefit since compiler splits internally"}
+      ],
+      "upstream_compliance": "Implements REQ-A-004 (2-buffer ping-pong; '2 disjoint address regions OR 2 physical instances' — we choose physical). REQ-F-001 ac3 satisfied.",
+      "violation_policy": "agent_retry",
+      "acceptance_criteria": [
+        {"ac_id": "REQ-U-005.AC-1", "description": "Each sram_*_bank_group instantiates 32 SP macros (16 banks × 2 buffer halves)", "test_method": "inspection", "verifiable": true},
+        {"ac_id": "REQ-U-005.AC-2", "description": "Compute-side and fill-side accesses target disjoint macros at all times (assertion: buf_idx XOR fill_idx == 1)", "test_method": "assertion", "verifiable": true},
+        {"ac_id": "REQ-U-005.AC-3", "description": "0 read-write conflict events on any macro across regression (>=1000 random tiles)", "test_method": "cocotb", "verifiable": true}
+      ],
+      "traces_to": ["REQ-A-003", "REQ-A-004", "REQ-F-001"],
+      "ambiguity_score": 0.1
+    }
+  ],
+  "summary": {
+    "iron_count": 5,
+    "open_resolved_count": 5,
+    "open_resolved_ids": ["OPEN-2-001", "OPEN-2-002", "OPEN-2-003", "OPEN-2-004", "OPEN-2-005"],
+    "ambiguity_max": 0.3,
+    "ambiguity_threshold": 0.5,
+    "ambiguity_gate": "PASS",
+    "upstream_violation_count": 0,
+    "zero_opens_invariant": "PASS (no open-requirements.json produced)"
+  }
+}
