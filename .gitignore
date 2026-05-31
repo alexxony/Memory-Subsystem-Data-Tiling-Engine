@@ -1,0 +1,30 @@
+# Build artifacts
+build/
+sim/build/
+
+# Synthesis artifacts (generated, not source)
+syn/log/
+syn/rpt/
+syn/vnet/
+
+# Plugin internal state
+.bkit/
+.rat/
+
+# Self-referential symlink artifact
+Memory_Subsystem_Data _Tiling_Engine
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo
+__pycache__/
+*.pyc
+
+# Simulation waveforms
+*.vcd
+*.fst
+*.lxt
+
+# Verilator generated C++
+*.mk
