@@ -1,0 +1,85 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.64+77 (git sha1 ed5d12217, clang++ 18.1.8 -fPIC -O3)
+
+-- Executing script file `design_prep.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design.il
+
+2. Executing SCC pass (detecting logic loops).
+Found 0 SCCs in module skew_fifo_act.
+Found 0 SCCs.
+
+3. Executing SIMPLEMAP pass (map simple cells to gate primitives).
+
+4. Executing MEMORY_NORDFF pass (extracting $dff cells from memories).
+
+5. Executing ASYNC2SYNC pass.
+Replacing skew_fifo_act.$procdff$371 ($adff): ARST=\rst_n, D={ \chain_data_q [63:60] $0\chain_data_q[63:48] [11:0] }, Q=\chain_data_q [63:48]
+Replacing skew_fifo_act.$procdff$376 ($adff): ARST=\rst_n, D={ \chain_vld_q [15] $0\chain_vld_q[15:12] [2:0] }, Q=\chain_vld_q [15:12]
+Replacing skew_fifo_act.$procdff$381 ($adff): ARST=\rst_n, D=$0\occupancy_q[11:9], Q=\occupancy_q [11:9]
+Replacing skew_fifo_act.$procdff$398 ($adff): ARST=\rst_n, D=$0\skid_vld_q[3:3], Q=\skid_vld_q [3]
+Replacing skew_fifo_act.$procdff$403 ($adff): ARST=\rst_n, D=$0\skid_data_q[15:12], Q=\skid_data_q [15:12]
+Replacing skew_fifo_act.$procdff$408 ($adff): ARST=\rst_n, D={ \chain_data_q [47:40] $0\chain_data_q[47:32] [7:0] }, Q=\chain_data_q [47:32]
+Replacing skew_fifo_act.$procdff$413 ($adff): ARST=\rst_n, D={ \chain_vld_q [11:10] $0\chain_vld_q[11:8] [1:0] }, Q=\chain_vld_q [11:8]
+Replacing skew_fifo_act.$procdff$418 ($adff): ARST=\rst_n, D=$0\occupancy_q[8:6], Q=\occupancy_q [8:6]
+Replacing skew_fifo_act.$procdff$435 ($adff): ARST=\rst_n, D=$0\skid_vld_q[2:2], Q=\skid_vld_q [2]
+Replacing skew_fifo_act.$procdff$440 ($adff): ARST=\rst_n, D=$0\skid_data_q[11:8], Q=\skid_data_q [11:8]
+Replacing skew_fifo_act.$procdff$445 ($adff): ARST=\rst_n, D={ \chain_data_q [31:20] $0\chain_data_q[31:16] [3:0] }, Q=\chain_data_q [31:16]
+Replacing skew_fifo_act.$procdff$450 ($adff): ARST=\rst_n, D={ \chain_vld_q [7:5] $0\chain_vld_q[7:4] [0] }, Q=\chain_vld_q [7:4]
+Replacing skew_fifo_act.$procdff$455 ($adff): ARST=\rst_n, D=$0\occupancy_q[5:3], Q=\occupancy_q [5:3]
+Replacing skew_fifo_act.$procdff$472 ($adff): ARST=\rst_n, D=$0\skid_vld_q[1:1], Q=\skid_vld_q [1]
+Replacing skew_fifo_act.$procdff$477 ($adff): ARST=\rst_n, D=$0\skid_data_q[7:4], Q=\skid_data_q [7:4]
+
+6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+
+7. Executing FORMALFF pass.
+
+8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+9. Executing CHECK pass (checking for obvious problems).
+Checking module skew_fifo_act...
+Found and reported 0 problems.
+
+10. Executing SETUNDEF pass (replace undef values with defined constants).
+
+11. Executing OPT pass (performing simple optimizations).
+
+11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+
+11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\skew_fifo_act'.
+Computing hashes of 191 cells of `\skew_fifo_act'.
+Finding duplicate cells in `\skew_fifo_act'.
+Removed a total of 0 cells.
+
+11.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+11.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+Removed 26 unused cells and 26 unused wires.
+<suppressed ~27 debug messages>
+
+11.5. Finished fast OPT passes.
+
+12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+Removed 0 unused cells and 15 unused wires.
+<suppressed ~1 debug messages>
+
+13. Executing RTLIL backend.
+Output filename: ../model/design_prep.il
+
+End of script. Logfile hash: 8bc5ecbc1d, time: 0.01s, user: 0.02s, system: 0.00s, MEM: 15.09 MB peak
+Yosys 0.64+77 (git sha1 ed5d12217, clang++ 18.1.8 -fPIC -O3)
+Time spent: 37% 4x opt_clean (0 sec), 13% 2x write_rtlil (0 sec), ...

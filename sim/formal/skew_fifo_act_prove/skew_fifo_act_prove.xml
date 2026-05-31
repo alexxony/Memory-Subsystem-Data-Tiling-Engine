@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-05-31T01:08:08" hostname="DESKTOP-80KBJNV" package="skew_fifo_act" id="0" name="prove" tests="0" errors="0" failures="0" time="0" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="prove" name="build execution" time="0">
+</testcase>
+<system-out>SBY  1:08:08 [skew_fifo_act_bmc] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_bmc'.
+SBY  1:08:08 [skew_fifo_act_prove] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_prove'.
+SBY  1:08:08 [skew_fifo_act_prove] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/../../rtl/skew_fifo_act/skew_fifo_act.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_prove/src/skew_fifo_act.sv'.
+SBY  1:08:08 [skew_fifo_act_prove] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_sva.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_prove/src/skew_fifo_act_sva.sv'.
+SBY  1:08:08 [skew_fifo_act_prove] engine_0: smtbmc yices
+SBY  1:08:08 [skew_fifo_act_prove] base: starting process &quot;cd skew_fifo_act_prove/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY  1:08:08 [skew_fifo_act_prove] base: finished (returncode=0)
+SBY  1:08:08 [skew_fifo_act_prove] prep: starting process &quot;cd skew_fifo_act_prove/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY  1:08:08 [skew_fifo_act_prove] prep: finished (returncode=0)
+SBY  1:08:08 [skew_fifo_act_prove] smt2: starting process &quot;cd skew_fifo_act_prove/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY  1:08:08 [skew_fifo_act_prove] smt2: finished (returncode=0)
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: starting process &quot;cd skew_fifo_act_prove; yosys-smtbmc -s yices --presat --unroll --noprogress -t 20  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2&quot;
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Solver: yices
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: starting process &quot;cd skew_fifo_act_prove; yosys-smtbmc -s yices --presat --unroll -i --noprogress -t 20  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2&quot;
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 3..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 3..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 4..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 4..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 5..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 5..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 6..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 6..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 7..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 7..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 8..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 8..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: ##   0:00:00  Solver: yices
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 9..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: ##   0:00:00  Trying induction in step 20..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 9..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: ##   0:00:00  Temporal induction successful.
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: ##   0:00:00  Status: passed
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: finished (returncode=0)
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.induction: Status returned by engine for induction: pass
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 10..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 10..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 11..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 11..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 12..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 12..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 13..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 13..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 14..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 14..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 15..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 15..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 16..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 16..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 17..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 17..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 18..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 18..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assumptions in step 19..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Checking assertions in step 19..
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: ##   0:00:00  Status: passed
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: finished (returncode=0)
+SBY  1:08:08 [skew_fifo_act_prove] engine_0.basecase: Status returned by engine for basecase: pass
+SBY  1:08:08 [skew_fifo_act_prove] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  1:08:08 [skew_fifo_act_prove] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  1:08:08 [skew_fifo_act_prove] summary: engine_0 (smtbmc yices) returned pass for basecase
+SBY  1:08:08 [skew_fifo_act_prove] summary: engine_0 (smtbmc yices) returned pass for induction
+SBY  1:08:08 [skew_fifo_act_prove] summary: engine_0 did not produce any traces
+SBY  1:08:08 [skew_fifo_act_prove] summary: successful proof by k-induction.
+SBY  1:08:08 [skew_fifo_act_prove] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

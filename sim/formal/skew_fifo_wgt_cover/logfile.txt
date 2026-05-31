@@ -1,0 +1,15 @@
+SBY 13:21:46 [skew_fifo_wgt_bmc] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_wgt_bmc'.
+SBY 13:21:46 [skew_fifo_wgt_prove] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_wgt_prove'.
+SBY 13:21:46 [skew_fifo_wgt_cover] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_wgt_cover'.
+SBY 13:21:46 [skew_fifo_wgt_cover] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/../../rtl/skew_fifo_wgt/skew_fifo_wgt.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_wgt_cover/src/skew_fifo_wgt.sv'.
+SBY 13:21:46 [skew_fifo_wgt_cover] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_wgt_sva.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_wgt_cover/src/skew_fifo_wgt_sva.sv'.
+SBY 13:21:46 [skew_fifo_wgt_cover] engine_0: smtbmc yices
+SBY 13:21:46 [skew_fifo_wgt_cover] base: starting process "cd skew_fifo_wgt_cover/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 13:21:46 [skew_fifo_wgt_cover] base: skew_fifo_wgt_sva.sv:35: ERROR: syntax error, unexpected TOK_DEFAULT
+SBY 13:21:46 [skew_fifo_wgt_cover] base: finished (returncode=1)
+SBY 13:21:46 [skew_fifo_wgt_cover] base: task failed. ERROR.
+SBY 13:21:46 [skew_fifo_wgt_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 13:21:46 [skew_fifo_wgt_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 13:21:46 [skew_fifo_wgt_cover] summary: engine_0 (smtbmc yices) did not return a status
+SBY 13:21:46 [skew_fifo_wgt_cover] summary: engine_0 did not produce any traces
+SBY 13:21:46 [skew_fifo_wgt_cover] DONE (ERROR, rc=16)

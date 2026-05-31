@@ -1,0 +1,361 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.64+77 (git sha1 ed5d12217, clang++ 18.1.8 -fPIC -O3)
+
+-- Executing script file `../model/design.ys' --
+
+1. Executing Verilog-2005 frontend: skew_fifo_act.sv
+Parsing SystemVerilog input from `skew_fifo_act.sv' to AST representation.
+Storing AST representation for module `$abstract\skew_fifo_act'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: skew_fifo_act_sva.sv
+Parsing SystemVerilog input from `skew_fifo_act_sva.sv' to AST representation.
+Successfully finished Verilog frontend.
+Parameter \N = 4
+Parameter \DATA_W = 4
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\skew_fifo_act'.
+Parameter \N = 4
+Parameter \DATA_W = 4
+Generating RTLIL representation for module `$paramod$79a188c9795462cf1db9cee31e19153839521177\skew_fifo_act'.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.2. Executing AST frontend in derive mode using pre-parsed AST for module `\skew_fifo_act'.
+Generating RTLIL representation for module `\skew_fifo_act'.
+
+4.2.1. Analyzing design hierarchy..
+Top module:  \skew_fifo_act
+
+4.2.2. Analyzing design hierarchy..
+Top module:  \skew_fifo_act
+Removing unused module `$abstract\skew_fifo_act'.
+Removed 1 unused modules.
+
+4.3. Executing PROC pass (convert processes to netlists).
+
+4.3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 4 switch rules as full_case in process $proc$skew_fifo_act.sv:131$221 in module skew_fifo_act.
+Marked 2 switch rules as full_case in process $proc$skew_fifo_act.sv:111$216 in module skew_fifo_act.
+Marked 4 switch rules as full_case in process $proc$skew_fifo_act.sv:131$183 in module skew_fifo_act.
+Marked 2 switch rules as full_case in process $proc$skew_fifo_act.sv:111$178 in module skew_fifo_act.
+Marked 4 switch rules as full_case in process $proc$skew_fifo_act.sv:131$145 in module skew_fifo_act.
+Marked 2 switch rules as full_case in process $proc$skew_fifo_act.sv:111$140 in module skew_fifo_act.
+Removed a total of 0 dead cases.
+
+4.3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 11 assignments to connections.
+
+4.3.4. Executing PROC_INIT pass (extract init attributes).
+
+4.3.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+Found async reset \rst_n in `\skew_fifo_act.$proc$skew_fifo_act.sv:111$216'.
+Found async reset \rst_n in `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+Found async reset \rst_n in `\skew_fifo_act.$proc$skew_fifo_act.sv:111$178'.
+Found async reset \rst_n in `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+Found async reset \rst_n in `\skew_fifo_act.$proc$skew_fifo_act.sv:111$140'.
+
+4.3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~27 debug messages>
+
+4.3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+     1/12: $2\gen_row[3].$fordecl_block$5.s[31:0]$229
+     2/12: $0\chain_vld_q[15:12] [1]
+     3/12: $0\chain_vld_q[15:12] [0]
+     4/12: $0\chain_data_q[63:48] [3:0]
+     5/12: $0\chain_vld_q[15:12] [2]
+     6/12: $0\chain_data_q[63:48] [7:4]
+     7/12: $0\chain_data_q[63:48] [11:8]
+     8/12: $0\chain_vld_q[15:12] [3]
+     9/12: $1\gen_row[3].$fordecl_block$3.s[31:0]$225
+    10/12: $0\occupancy_q[11:9]
+    11/12: $0\chain_data_q[63:48] [15:12]
+    12/12: $1\gen_row[3].$fordecl_block$5.s[31:0]$226
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$216'.
+     1/2: $0\skid_data_q[15:12]
+     2/2: $0\skid_vld_q[3:3]
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+     1/10: $2\gen_row[2].$fordecl_block$5.s[31:0]$191
+     2/10: $0\chain_vld_q[11:8] [3:2]
+     3/10: $0\chain_vld_q[11:8] [1]
+     4/10: $0\chain_vld_q[11:8] [0]
+     5/10: $0\chain_data_q[47:32] [7:4]
+     6/10: $0\chain_data_q[47:32] [3:0]
+     7/10: $1\gen_row[2].$fordecl_block$3.s[31:0]$187
+     8/10: $0\occupancy_q[8:6]
+     9/10: $0\chain_data_q[47:32] [15:8]
+    10/10: $1\gen_row[2].$fordecl_block$5.s[31:0]$188
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$178'.
+     1/2: $0\skid_data_q[11:8]
+     2/2: $0\skid_vld_q[2:2]
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+     1/8: $0\chain_vld_q[7:4] [3:1]
+     2/8: $0\chain_vld_q[7:4] [0]
+     3/8: $0\chain_data_q[31:16] [3:0]
+     4/8: $1\gen_row[1].$fordecl_block$5.s[31:0]$150
+     5/8: $1\gen_row[1].$fordecl_block$3.s[31:0]$149
+     6/8: $0\occupancy_q[5:3]
+     7/8: $0\chain_data_q[31:16] [15:4]
+     8/8: $2\gen_row[1].$fordecl_block$5.s[31:0]$153
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$140'.
+     1/2: $0\skid_data_q[7:4]
+     2/2: $0\skid_vld_q[1:1]
+Creating decoders for process `\skew_fifo_act.$proc$skew_fifo_act.sv:49$124'.
+
+4.3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\skew_fifo_act.\pop_en' from process `\skew_fifo_act.$proc$skew_fifo_act.sv:49$124'.
+No latch inferred for signal `\skew_fifo_act.$fordecl_block$1.i' from process `\skew_fifo_act.$proc$skew_fifo_act.sv:49$124'.
+
+4.3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\skew_fifo_act.\chain_data_q [63:48]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+  created $adff cell `$procdff$371' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\chain_vld_q [15:12]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+  created $adff cell `$procdff$376' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\occupancy_q [11:9]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+  created $adff cell `$procdff$381' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\gen_row[3].$fordecl_block$3.s' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+  created $adff cell `$procdff$386' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\gen_row[3].$fordecl_block$5.s' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+  created $dff cell `$procdff$393' with positive edge clock.
+Creating register for signal `\skew_fifo_act.\skid_vld_q [3]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$216'.
+  created $adff cell `$procdff$398' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\skid_data_q [15:12]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$216'.
+  created $adff cell `$procdff$403' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\chain_data_q [47:32]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+  created $adff cell `$procdff$408' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\chain_vld_q [11:8]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+  created $adff cell `$procdff$413' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\occupancy_q [8:6]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+  created $adff cell `$procdff$418' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\gen_row[2].$fordecl_block$3.s' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+  created $adff cell `$procdff$423' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\gen_row[2].$fordecl_block$5.s' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+  created $dff cell `$procdff$430' with positive edge clock.
+Creating register for signal `\skew_fifo_act.\skid_vld_q [2]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$178'.
+  created $adff cell `$procdff$435' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\skid_data_q [11:8]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$178'.
+  created $adff cell `$procdff$440' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\chain_data_q [31:16]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+  created $adff cell `$procdff$445' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\chain_vld_q [7:4]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+  created $adff cell `$procdff$450' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\occupancy_q [5:3]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+  created $adff cell `$procdff$455' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\gen_row[1].$fordecl_block$3.s' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+  created $adff cell `$procdff$460' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\gen_row[1].$fordecl_block$5.s' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+  created $dff cell `$procdff$467' with positive edge clock.
+Creating register for signal `\skew_fifo_act.\skid_vld_q [1]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$140'.
+  created $adff cell `$procdff$472' with positive edge clock and positive level reset.
+Creating register for signal `\skew_fifo_act.\skid_data_q [7:4]' using process `\skew_fifo_act.$proc$skew_fifo_act.sv:111$140'.
+  created $adff cell `$procdff$477' with positive edge clock and positive level reset.
+
+4.3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 6 empty switches in `\skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:131$221'.
+Found and cleaned up 3 empty switches in `\skew_fifo_act.$proc$skew_fifo_act.sv:111$216'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:111$216'.
+Found and cleaned up 6 empty switches in `\skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:131$183'.
+Found and cleaned up 3 empty switches in `\skew_fifo_act.$proc$skew_fifo_act.sv:111$178'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:111$178'.
+Found and cleaned up 6 empty switches in `\skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:131$145'.
+Found and cleaned up 3 empty switches in `\skew_fifo_act.$proc$skew_fifo_act.sv:111$140'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:111$140'.
+Removing empty process `skew_fifo_act.$proc$skew_fifo_act.sv:49$124'.
+Cleaned up 27 empty switches.
+
+4.3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+<suppressed ~53 debug messages>
+
+4.4. Executing FUTURE pass.
+
+4.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+
+4.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+Removed 43 unused cells and 180 unused wires.
+<suppressed ~44 debug messages>
+
+4.7. Executing CHECK pass (checking for obvious problems).
+Checking module skew_fifo_act...
+Found and reported 0 problems.
+
+4.8. Executing OPT pass (performing simple optimizations).
+
+4.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+
+4.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\skew_fifo_act'.
+Computing hashes of 142 cells of `\skew_fifo_act'.
+Finding duplicate cells in `\skew_fifo_act'.
+Computing hashes of 135 cells of `\skew_fifo_act'.
+Finding duplicate cells in `\skew_fifo_act'.
+<suppressed ~21 debug messages>
+Removed a total of 7 cells.
+
+4.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \skew_fifo_act..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+      Replacing known input bits on port A of cell $procmux$324: \skid_vld_q [2] -> 1'1
+      Replacing known input bits on port A of cell $procmux$327: \skid_vld_q [2] -> 1'0
+      Replacing known input bits on port A of cell $procmux$282: \skid_vld_q [3] -> 1'1
+      Replacing known input bits on port A of cell $procmux$285: \skid_vld_q [3] -> 1'0
+      Replacing known input bits on port A of cell $procmux$360: \skid_vld_q [1] -> 1'1
+      Replacing known input bits on port A of cell $procmux$363: \skid_vld_q [1] -> 1'0
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~69 debug messages>
+
+4.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \skew_fifo_act.
+    New input vector for $reduce_and cell $reduce_and$skew_fifo_act.sv:174$130: \row_empty [3:1]
+  Optimizing cells in module \skew_fifo_act.
+Performed a total of 1 changes.
+
+4.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\skew_fifo_act'.
+Computing hashes of 135 cells of `\skew_fifo_act'.
+Finding duplicate cells in `\skew_fifo_act'.
+Removed a total of 0 cells.
+
+4.8.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+Removed 0 unused cells and 7 unused wires.
+<suppressed ~1 debug messages>
+
+4.8.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+
+4.8.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.8.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \skew_fifo_act..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~69 debug messages>
+
+4.8.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \skew_fifo_act.
+Performed a total of 0 changes.
+
+4.8.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\skew_fifo_act'.
+Computing hashes of 135 cells of `\skew_fifo_act'.
+Finding duplicate cells in `\skew_fifo_act'.
+Removed a total of 0 cells.
+
+4.8.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+
+4.8.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+
+4.8.14. Finished fast OPT passes. (There is nothing left to do.)
+
+4.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 2 bits (of 3) from port B of cell skew_fifo_act.$eq$skew_fifo_act.sv:77$131 ($eq).
+Removed top 2 bits (of 3) from port B of cell skew_fifo_act.$lt$skew_fifo_act.sv:157$156 ($lt).
+Removed top 2 bits (of 3) from port B of cell skew_fifo_act.$gt$skew_fifo_act.sv:160$160 ($gt).
+Removed top 1 bits (of 3) from port B of cell skew_fifo_act.$eq$skew_fifo_act.sv:77$165 ($eq).
+Removed top 1 bits (of 3) from port B of cell skew_fifo_act.$lt$skew_fifo_act.sv:157$194 ($lt).
+Removed top 2 bits (of 3) from port B of cell skew_fifo_act.$gt$skew_fifo_act.sv:160$198 ($gt).
+Removed top 1 bits (of 3) from port B of cell skew_fifo_act.$eq$skew_fifo_act.sv:77$203 ($eq).
+Removed top 1 bits (of 3) from port B of cell skew_fifo_act.$lt$skew_fifo_act.sv:157$232 ($lt).
+Removed top 2 bits (of 3) from port B of cell skew_fifo_act.$gt$skew_fifo_act.sv:160$236 ($gt).
+
+4.10. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+
+4.11. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.12. Executing OPT pass (performing simple optimizations).
+
+4.12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module skew_fifo_act.
+
+4.12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\skew_fifo_act'.
+Computing hashes of 135 cells of `\skew_fifo_act'.
+Finding duplicate cells in `\skew_fifo_act'.
+Removed a total of 0 cells.
+
+4.12.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \skew_fifo_act..
+
+4.12.4. Finished fast OPT passes.
+
+4.13. Executing SORT pass.
+
+4.14. Printing statistics.
+
+=== skew_fifo_act ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      113 wires
+      415 wire bits
+       26 public wires
+      211 public wire bits
+       11 ports
+       56 port bits
+      135 cells
+        3   $add
+       15   $adff
+       25   $and
+        3   $eq
+        3   $gt
+        3   $logic_not
+        3   $lt
+       48   $mux
+       16   $not
+       11   $or
+        1   $reduce_and
+        1   $reduce_or
+        3   $sub
+
+4.15. Executing CHECK pass (checking for obvious problems).
+Checking module skew_fifo_act...
+Found and reported 0 problems.
+
+5. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `skew_fifo_act'. Setting top module to skew_fifo_act.
+
+5.1. Analyzing design hierarchy..
+Top module:  \skew_fifo_act
+
+5.2. Analyzing design hierarchy..
+Top module:  \skew_fifo_act
+Removed 0 unused modules.
+
+6. Executing jny backend.
+
+7. Executing RTLIL backend.
+Output filename: ../model/design.il
+
+End of script. Logfile hash: 9f6c13bcd4, time: 0.04s, user: 0.04s, system: 0.01s, MEM: 16.73 MB peak
+Yosys 0.64+77 (git sha1 ed5d12217, clang++ 18.1.8 -fPIC -O3)
+Time spent: 34% 1x chparam (0 sec), 22% 2x hierarchy (0 sec), ...

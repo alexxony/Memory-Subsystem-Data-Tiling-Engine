@@ -1,0 +1,28 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 20
+cover: mode cover
+cover: depth 20
+multiclock off
+
+[engines]
+smtbmc yices
+
+[script]
+# N=4: covers row 0 passthrough + rows 1..3 (depths 1,2,3) — all structural cases.
+# i_drain_req path verified via P2/P5 properties.
+read -formal skew_fifo_wgt.sv
+read -formal skew_fifo_wgt_sva.sv
+chparam -set N 4 -set DATA_W 4 skew_fifo_wgt
+prep -top skew_fifo_wgt
+
+[files]
+../../rtl/skew_fifo_wgt/skew_fifo_wgt.sv
+skew_fifo_wgt_sva.sv

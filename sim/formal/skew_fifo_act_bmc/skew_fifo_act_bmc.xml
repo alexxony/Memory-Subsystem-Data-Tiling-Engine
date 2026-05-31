@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-05-31T13:30:18" hostname="DESKTOP-80KBJNV" package="skew_fifo_act" id="0" name="bmc" tests="1" errors="1" failures="0" time="0" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="ERROR"/>
+</properties>
+<testcase classname="bmc" name="bmc" time="0">
+<error type="ERROR"/>
+</testcase>
+<system-out>SBY 13:30:18 [skew_fifo_act_bmc] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_bmc'.
+SBY 13:30:18 [skew_fifo_act_bmc] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/../../rtl/skew_fifo_act/skew_fifo_act.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_bmc/src/skew_fifo_act.sv'.
+SBY 13:30:18 [skew_fifo_act_bmc] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_sva.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_bmc/src/skew_fifo_act_sva.sv'.
+SBY 13:30:18 [skew_fifo_act_bmc] engine_0: smtbmc yices
+SBY 13:30:18 [skew_fifo_act_bmc] base: starting process &quot;cd skew_fifo_act_bmc/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 13:30:18 [skew_fifo_act_bmc] base: skew_fifo_act_sva.sv:41: ERROR: syntax error, unexpected TOK_DEFAULT
+SBY 13:30:18 [skew_fifo_act_bmc] base: finished (returncode=1)
+SBY 13:30:18 [skew_fifo_act_bmc] base: task failed. ERROR.
+SBY 13:30:18 [skew_fifo_act_bmc] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 13:30:18 [skew_fifo_act_bmc] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY 13:30:18 [skew_fifo_act_bmc] summary: engine_0 (smtbmc yices) did not return a status
+SBY 13:30:18 [skew_fifo_act_bmc] summary: engine_0 did not produce any traces
+SBY 13:30:18 [skew_fifo_act_bmc] DONE (ERROR, rc=16)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

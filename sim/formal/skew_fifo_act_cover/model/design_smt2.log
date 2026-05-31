@@ -1,0 +1,65 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.64+77 (git sha1 ed5d12217, clang++ 18.1.8 -fPIC -O3)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `skew_fifo_act'. Setting top module to skew_fifo_act.
+
+2.1. Analyzing design hierarchy..
+Top module:  \skew_fifo_act
+
+2.2. Analyzing design hierarchy..
+Top module:  \skew_fifo_act
+Removed 0 unused modules.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== skew_fifo_act ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      144 wires
+      584 wire bits
+       41 public wires
+      295 public wire bits
+       11 ports
+       56 port bits
+      167 cells
+        3   $add
+       25   $and
+       15   $anyinit
+        1   $assume
+        3   $eq
+        3   $gt
+        3   $logic_not
+        3   $lt
+       78   $mux
+       17   $not
+       11   $or
+        1   $reduce_and
+        1   $reduce_or
+        3   $sub
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module skew_fifo_act.
+
+End of script. Logfile hash: f66d24f5d8, time: 0.00s, user: 0.00s, system: 0.01s, MEM: 15.10 MB peak
+Yosys 0.64+77 (git sha1 ed5d12217, clang++ 18.1.8 -fPIC -O3)
+Time spent: 58% 2x write_smt2 (0 sec), 30% 2x read_rtlil (0 sec), ...

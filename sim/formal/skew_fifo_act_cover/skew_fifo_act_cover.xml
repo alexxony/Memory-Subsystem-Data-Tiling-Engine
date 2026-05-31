@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-05-31T01:08:30" hostname="DESKTOP-80KBJNV" package="skew_fifo_act" id="0" name="cover" tests="0" errors="0" failures="0" time="0" skipped="0">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="PASS"/>
+</properties>
+<testcase classname="cover" name="build execution" time="0">
+</testcase>
+<system-out>SBY  1:08:29 [skew_fifo_act_cover] Removing directory '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_cover'.
+SBY  1:08:29 [skew_fifo_act_cover] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/../../rtl/skew_fifo_act/skew_fifo_act.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_cover/src/skew_fifo_act.sv'.
+SBY  1:08:29 [skew_fifo_act_cover] Copy '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_sva.sv' to '/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/formal/skew_fifo_act_cover/src/skew_fifo_act_sva.sv'.
+SBY  1:08:29 [skew_fifo_act_cover] engine_0: smtbmc yices
+SBY  1:08:29 [skew_fifo_act_cover] base: starting process &quot;cd skew_fifo_act_cover/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY  1:08:29 [skew_fifo_act_cover] base: finished (returncode=0)
+SBY  1:08:29 [skew_fifo_act_cover] prep: starting process &quot;cd skew_fifo_act_cover/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY  1:08:29 [skew_fifo_act_cover] prep: finished (returncode=0)
+SBY  1:08:29 [skew_fifo_act_cover] smt2: starting process &quot;cd skew_fifo_act_cover/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY  1:08:30 [skew_fifo_act_cover] smt2: finished (returncode=0)
+SBY  1:08:30 [skew_fifo_act_cover] engine_0: starting process &quot;cd skew_fifo_act_cover; yosys-smtbmc -s yices --presat --unroll -c --noprogress -t 20  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2&quot;
+SBY  1:08:30 [skew_fifo_act_cover] engine_0: ##   0:00:00  Solver: yices
+SBY  1:08:30 [skew_fifo_act_cover] engine_0: ##   0:00:00  Status: passed
+SBY  1:08:30 [skew_fifo_act_cover] engine_0: finished (returncode=0)
+SBY  1:08:30 [skew_fifo_act_cover] engine_0: Status returned by engine: pass
+SBY  1:08:30 [skew_fifo_act_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  1:08:30 [skew_fifo_act_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  1:08:30 [skew_fifo_act_cover] summary: engine_0 (smtbmc yices) returned pass
+SBY  1:08:30 [skew_fifo_act_cover] summary: engine_0 did not produce any traces
+SBY  1:08:30 [skew_fifo_act_cover] DONE (PASS, rc=0)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

@@ -1,0 +1,21 @@
+[options]
+mode prove
+depth 20
+multiclock off
+
+[engines]
+smtbmc yices
+
+[script]
+# Reduce N for formal tractability: full N=16 expands to 120 chain stages × 15 rows
+# of state, which is large for BMC. N=4 retains row-0 passthrough + rows 1..3
+# (depths 1,2,3) covering all structural cases (full/skid/drain/multi-stage hold).
+read -define SYNTHESIS=0
+read -sv skew_fifo_act.sv
+read -sv skew_fifo_act_sva.sv
+chparam -set N 4 -set DATA_W 4 skew_fifo_act
+prep -top skew_fifo_act
+
+[files]
+../../rtl/skew_fifo_act/skew_fifo_act.sv
+skew_fifo_act_sva.sv
