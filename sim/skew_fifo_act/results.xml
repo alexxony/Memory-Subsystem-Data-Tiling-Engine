@@ -1,0 +1,12 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1780203740" />
+    <testcase name="test_T1_reset_clears_state" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="46" time="0.002541065216064453" sim_time_ns="40.0" ratio_time="15741.42991180334" />
+    <testcase name="test_T2_passthrough_row0" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="56" time="0.0017178058624267578" sim_time_ns="51.00000000000001" ratio_time="29689.035947258853" />
+    <testcase name="test_T3_single_row_fill_drain" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="70" time="0.0052983760833740234" sim_time_ns="420.99999999999994" ratio_time="79458.30823921162" />
+    <testcase name="test_T4_skid_absorption" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="96" time="0.004389762878417969" sim_time_ns="480.0" ratio_time="109345.31392570063" />
+    <testcase name="test_T5_global_stall_stress" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="125" time="0.24277162551879883" sim_time_ns="20120.0" ratio_time="82876.24205260357" />
+    <testcase name="test_T6_drain_req_handshake" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="149" time="0.004515409469604492" sim_time_ns="391.0" ratio_time="86592.36834046149" />
+    <testcase name="test_T7_multi_seed_regression" classname="test_skew_fifo_act" file="/home/kimsh/workspace/Memory_Subsystem_Data _Tiling_Engine/sim/skew_fifo_act/test_skew_fifo_act.py" lineno="179" time="0.6072854995727539" sim_time_ns="50599.99999999999" ratio_time="83321.60085429146" />
+  </testsuite>
+</testsuites>
