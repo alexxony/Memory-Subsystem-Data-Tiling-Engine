@@ -1,0 +1,17 @@
+
+13. Executing SCC pass (detecting logic loops).
+Found 0 SCCs in module tiling_engine_top.
+Found 0 SCCs in module $paramod\tile_ctrl_fsm\N=s32'00000000000000000000000000010000.
+Found 0 SCCs in module $paramod$1d506d2fd89582b4967434a721e6d19337095a82\agu.
+Found 0 SCCs in module $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_act_bank_group.
+Found 0 SCCs in module $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_wgt_bank_group.
+Found 0 SCCs in module $paramod$ab08d3b414aee1437f0cffe6b9b5242c8396b52a\sram_out_bank_group.
+Found 0 SCCs in module $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_act.
+Found 0 SCCs in module $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_wgt.
+Found 0 SCCs in module $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_act.
+Found 0 SCCs in module $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_wgt.
+Found 0 SCCs in module buffer_toggle.
+Found 0 SCCs in module apb_regfile.
+Found 0 SCCs in module $paramod$178ebd90a8161281b3aa57bd7a09a89bddccb284\sram_sp.
+Found 0 SCCs in module $paramod$30471cf7d8d1562a133ee64dbc405368a9bf5e42\sram_sp.
+Found 0 SCCs.

@@ -1,0 +1,290 @@
+
+11. Printing statistics.
+
+=== tiling_engine_top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      210 wires
+     5298 wire bits
+       99 public wires
+     4646 public wire bits
+       32 ports
+     1041 port bits
+     1818 cells
+       32   $_AND_
+        1   $_DFFE_PN0P_
+       32   $_DFF_PN0_
+     1684   $_MUX_
+       25   $_NOT_
+       44   $_OR_
+       11 submodules
+        1   $paramod$1d506d2fd89582b4967434a721e6d19337095a82\agu
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_act
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_wgt
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_act
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_wgt
+        1   $paramod$ab08d3b414aee1437f0cffe6b9b5242c8396b52a\sram_out_bank_group
+        1   $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_act_bank_group
+        1   $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_wgt_bank_group
+        1   $paramod\tile_ctrl_fsm\N=s32'00000000000000000000000000010000
+        1   apb_regfile
+        1   buffer_toggle
+
+=== $paramod\tile_ctrl_fsm\N=s32'00000000000000000000000000010000 ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      131 wires
+      406 wire bits
+       26 public wires
+       48 public wire bits
+       17 ports
+       20 port bits
+      226 cells
+       52   $_AND_
+       14   $_DFFE_PN0P_
+       50   $_MUX_
+       26   $_NOT_
+       77   $_OR_
+        7   $_XOR_
+
+=== $paramod$1d506d2fd89582b4967434a721e6d19337095a82\agu ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     4974 wires
+    57249 wire bits
+       85 public wires
+     3014 public wire bits
+       33 ports
+     1320 port bits
+    17865 cells
+     7996   $_AND_
+      765   $_DFFE_PN0N_
+       51   $_DFFE_PN0P_
+        1   $_DFF_PN0_
+      384   $_MUX_
+      127   $_NOT_
+     2810   $_OR_
+     5731   $_XOR_
+
+=== $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_act_bank_group ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       26 wires
+     1975 wire bits
+       26 public wires
+     1975 public wire bits
+       11 ports
+      820 port bits
+      960 cells
+      960   $_MUX_
+       32 submodules
+       32   $paramod$30471cf7d8d1562a133ee64dbc405368a9bf5e42\sram_sp
+
+=== $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_wgt_bank_group ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       26 wires
+     1975 wire bits
+       26 public wires
+     1975 public wire bits
+       11 ports
+      820 port bits
+      960 cells
+      960   $_MUX_
+       32 submodules
+       32   $paramod$30471cf7d8d1562a133ee64dbc405368a9bf5e42\sram_sp
+
+=== $paramod$ab08d3b414aee1437f0cffe6b9b5242c8396b52a\sram_out_bank_group ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       25 wires
+     4247 wire bits
+       25 public wires
+     4247 public wire bits
+       11 ports
+     1588 port bits
+     2112 cells
+     2112   $_MUX_
+       32 submodules
+       32   $paramod$178ebd90a8161281b3aa57bd7a09a89bddccb284\sram_sp
+
+=== $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_act ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        6 wires
+      290 wire bits
+        6 public wires
+      290 public wire bits
+        6 ports
+      290 port bits
+
+=== $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_wgt ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        6 wires
+      290 wire bits
+        6 public wires
+      290 public wire bits
+        6 ports
+      290 port bits
+
+=== $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_act ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      935 wires
+     5918 wire bits
+       70 public wires
+     4100 public wire bits
+       11 ports
+      340 port bits
+     3060 cells
+      416   $_AND_
+     1275   $_DFFE_PN0P_
+       15   $_DFF_PN0_
+      555   $_MUX_
+      241   $_NOT_
+      438   $_OR_
+      120   $_XOR_
+
+=== $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_wgt ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      935 wires
+     5918 wire bits
+       70 public wires
+     4100 public wire bits
+       11 ports
+      340 port bits
+     3060 cells
+      416   $_AND_
+     1275   $_DFFE_PN0P_
+       15   $_DFF_PN0_
+      555   $_MUX_
+      241   $_NOT_
+      438   $_OR_
+      120   $_XOR_
+
+=== buffer_toggle ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       10 wires
+       10 wire bits
+        8 public wires
+        8 public wire bits
+        6 ports
+        6 port bits
+        4 cells
+        1   $_DFFE_PN0P_
+        1   $_DFFE_PN1P_
+        2   $_NOT_
+
+=== apb_regfile ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      330 wires
+     3083 wire bits
+       77 public wires
+     1623 public wire bits
+       34 ports
+      524 port bits
+     2267 cells
+      583   $_AND_
+      984   $_DFFE_PN0P_
+        1   $_DFF_PN0_
+       48   $_MUX_
+       32   $_NOT_
+      619   $_OR_
+
+=== $paramod$178ebd90a8161281b3aa57bd7a09a89bddccb284\sram_sp ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       11 wires
+      211 wire bits
+        6 public wires
+       83 public wire bits
+        6 ports
+       83 port bits
+       98 cells
+       97   $_MUX_
+        1   $mem_v2
+
+=== $paramod$30471cf7d8d1562a133ee64dbc405368a9bf5e42\sram_sp ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       11 wires
+       91 wire bits
+        6 public wires
+       35 public wire bits
+        6 ports
+       35 port bits
+       50 cells
+       49   $_MUX_
+        1   $mem_v2
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+    38668 tiling_engine_top
+    17865 $paramod$1d506d2fd89582b4967434a721e6d19337095a82\agu
+     3060 $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_act
+     3060 $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_wgt
+     2112 $paramod$ab08d3b414aee1437f0cffe6b9b5242c8396b52a\sram_out_bank_group
+       98   $paramod$178ebd90a8161281b3aa57bd7a09a89bddccb284\sram_sp
+      960 $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_act_bank_group
+       50   $paramod$30471cf7d8d1562a133ee64dbc405368a9bf5e42\sram_sp
+      960 $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_wgt_bank_group
+       50   $paramod$30471cf7d8d1562a133ee64dbc405368a9bf5e42\sram_sp
+      226 $paramod\tile_ctrl_fsm\N=s32'00000000000000000000000000010000
+     2267 apb_regfile
+        4 buffer_toggle
+
+        +----------Count including submodules.
+        | 
+     8670 wires
+    99235 wire bits
+     1100 public wires
+    31212 public wire bits
+      765 ports
+    12295 port bits
+        - memories
+        - memory bits
+        - processes
+    38668 cells
+     9495   $_AND_
+      765   $_DFFE_PN0N_
+     3601   $_DFFE_PN0P_
+        1   $_DFFE_PN1P_
+       64   $_DFF_PN0_
+    13548   $_MUX_
+      694   $_NOT_
+     4426   $_OR_
+     5978   $_XOR_
+       96   $mem_v2
+       11 submodules
+        1   $paramod$1d506d2fd89582b4967434a721e6d19337095a82\agu
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_act
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\bank_rd_mux_wgt
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_act
+        1   $paramod$7e8d493a12794a86d15802be7ac82ccaaa358486\skew_fifo_wgt
+        1   $paramod$ab08d3b414aee1437f0cffe6b9b5242c8396b52a\sram_out_bank_group
+        1   $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_act_bank_group
+        1   $paramod$f3c415a283c07b3a689b6ccbe50ac5cfbdf386ee\sram_wgt_bank_group
+        1   $paramod\tile_ctrl_fsm\N=s32'00000000000000000000000000010000
+        1   apb_regfile
+        1   buffer_toggle
+
